@@ -32,40 +32,17 @@ export const OnlineConfig = {
     _onOpponentUpdate = onOpponentUpdate ?? null;
   },
 
-  async onGameStart(engine) {
-    /* Inicializar el protocolo de red */
-    OnlineEngine.init();
-
-    /* Registrar el handler de inputs del GUEST:
-       cuando llega INPUT del guest, el engine lo procesa */
+  onGameStart(engine) {
+    /* El handshake WELCOME→READY ya ocurrió en el lobby.
+       Aquí solo conectamos los inputs del GUEST al engine. */
     OnlineEngine.registerCallbacks({
       onGuestInput: (cellIndex) => {
-        if (cellIndex === -1) {
-          /* Señal READY del guest */
-          _guestReady = true;
-          _waitingGuest?.();
-          _waitingGuest = null;
-        } else {
-          /* Input real del guest — el engine del HOST lo valida */
-          engine.handleInputFromGuest(cellIndex);
-        }
+        engine.handleInputFromGuest(cellIndex);
       },
     });
 
-    /* Enviar GAME_START al GUEST para que monte su pantalla */
-    OnlineEngine.sendGameStart(
-      engine.gridSize,
-      engine.lives,
-      'online'
-    );
-
-    /* Esperar hasta recibir READY del guest (máx 15s) */
-    await Promise.race([
-      new Promise(resolve => { _waitingGuest = resolve; }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Guest timeout')), 15000)
-      ),
-    ]);
+    /* Enviar GAME_START al GUEST para que configure su HUD */
+    OnlineEngine.sendGameStart(engine.gridSize, engine.lives, 'online');
   },
 
   onRoundStart(engine, round) {

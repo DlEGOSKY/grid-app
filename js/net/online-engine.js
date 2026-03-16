@@ -1,211 +1,150 @@
 /* ============================================================
-   js/net/online-engine.js — GRID App
-   Protocolo de comunicación entre el engine de juego y WebRTC.
+   js/net/online-engine.js — GRID App  v2
+   Protocolo WebRTC HOST ↔ GUEST.
 
-   HOST corre el Engine real. En cada evento del engine,
-   serializa y envía el estado al GUEST via DataChannel.
-
-   GUEST no corre el Engine. Recibe mensajes del HOST
-   y los convierte en llamadas directas a Grid + Synth.
-
-   TIPOS DE MENSAJE:
-   ┌─────────────────────────────────────────────────────┐
-   │ HOST → GUEST                                        │
-   │  GAME_START    { gridSize, lives, mode }            │
-   │  COUNTDOWN     { n: 3|2|1|0 }                      │
-   │  CELL_FLASH    { cellIndex }                        │
-   │  PLAYER_TURN   { sequence.length }                  │
-   │  INPUT_RESULT  { cellIndex, correct, lives }        │
-   │  ROUND_SUCCESS { round, score }                     │
-   │  GAME_OVER     { score, round, isNewRecord }        │
-   │  PING          {}                                   │
-   ├─────────────────────────────────────────────────────┤
-   │ GUEST → HOST                                        │
-   │  READY         {}                                   │
-   │  INPUT         { cellIndex }                        │
-   │  PONG          {}                                   │
-   └─────────────────────────────────────────────────────┘
+   FIX CRÍTICO v2: el READY del GUEST llegaba ANTES de que
+   onGameStart registrara el handler → promesa nunca resolvía.
+   Solución: el lobby coordina el handshake completo ANTES
+   de navegar a la pantalla de juego. OnlineEngine es un
+   singleton con cola de mensajes para no perder nada.
    ============================================================ */
 
 import Peer from './peer.js';
 
-/* ── Callbacks registrados por las pantallas ─────────────── */
+/* Cola de mensajes recibidos antes de que los handlers estén listos */
+const _queue = [];
+let _initialized = false;
+
 const _cb = {
-  onGuestInput:    null,   // HOST usa: (cellIndex) => Engine.handleInput(idx)
-  onCellFlash:     null,   // GUEST usa: (cellIndex) => Grid.flashCell(idx)
-  onPlayerTurn:    null,   // GUEST usa: () => Grid.setEnabled(true)
-  onInputResult:   null,   // GUEST usa: ({ correct, cellIndex, lives })
-  onRoundSuccess:  null,   // GUEST usa: ({ round, score })
-  onGameOver:      null,   // GUEST usa: (result)
-  onCountdown:     null,   // GUEST usa: (n)
-  onGameStart:     null,   // GUEST usa: ({ gridSize, lives, mode })
-  onDisconnect:    null,   // ambos: () => void
+  onGuestReady:    null,
+  onGuestInput:    null,
+  onCellFlash:     null,
+  onPlayerTurn:    null,
+  onInputResult:   null,
+  onRoundSuccess:  null,
+  onGameOver:      null,
+  onCountdown:     null,
+  onGameStart:     null,
+  onDisconnect:    null,
 };
 
-/* Latencia promedio en ms (calculada con PING/PONG) */
-let _latency = 0;
+let _latency  = 0;
 let _pingStart = 0;
 
-/* ── API pública ─────────────────────────────────────────── */
-
-/**
- * Registrar callbacks para eventos de red.
- * Llamar desde game-screen.js (HOST) o guest-screen.js (GUEST).
- */
-function registerCallbacks(callbacks) {
-  Object.assign(_cb, callbacks);
+/* ── Inicializar una sola vez en el lobby ─────────────────── */
+function init() {
+  if (_initialized) return;
+  _initialized = true;
+  Peer.onMessage(_handleMessage);
+  Peer.onDisconnected(() => _cb.onDisconnect?.());
 }
 
-/**
- * Inicializar el protocolo y empezar a escuchar mensajes.
- * Llamar UNA VEZ tras establecer la conexión P2P.
- */
-function init() {
-  Peer.onMessage(_handleMessage);
-  Peer.onDisconnected(() => {
-    _cb.onDisconnect?.();
-  });
+/* ── Reiniciar entre partidas ─────────────────────────────── */
+function reset() {
+  _initialized = false;
+  _queue.length = 0;
+  Object.keys(_cb).forEach(k => _cb[k] = null);
+}
 
-  /* Ping periódico para mantener la conexión y medir latencia */
-  if (Peer.getRole() === 'host') {
-    setInterval(_sendPing, 5000);
+function registerCallbacks(callbacks) {
+  Object.assign(_cb, callbacks);
+  /* Procesar mensajes encolados que llegaron antes del registro */
+  while (_queue.length > 0) {
+    _handleMessage(_queue.shift());
   }
 }
 
-/* ── HOST: enviar eventos del engine al GUEST ────────────── */
+/* ── HOST → GUEST ─────────────────────────────────────────── */
+function sendWelcome()                    { _send({ type:'WELCOME' }); }
+function sendGameStart(g, l, m)           { _send({ type:'GAME_START', gridSize:g, lives:l, mode:m }); }
+function sendCountdown(n)                 { _send({ type:'COUNTDOWN', n }); }
+function sendCellFlash(idx)               { _send({ type:'CELL_FLASH', cellIndex:idx }); }
+function sendPlayerTurn(len)              { _send({ type:'PLAYER_TURN', sequenceLength:len }); }
+function sendInputResult(idx, ok, lives)  { _send({ type:'INPUT_RESULT', cellIndex:idx, correct:ok, lives }); }
+function sendRoundSuccess(round, score)   { _send({ type:'ROUND_SUCCESS', round, score }); }
+function sendGameOver(result)             { _send({ type:'GAME_OVER', ...result }); }
+function sendPing()                       { _pingStart = performance.now(); _send({ type:'PING' }); }
 
-function sendGameStart(gridSize, lives, mode) {
-  _send({ type: 'GAME_START', gridSize, lives, mode });
-}
+/* ── GUEST → HOST ─────────────────────────────────────────── */
+function sendReady()          { _send({ type:'READY' }); }
+function sendInput(cellIndex) { _send({ type:'INPUT', cellIndex }); }
 
-function sendCountdown(n) {
-  _send({ type: 'COUNTDOWN', n });
-}
-
-function sendCellFlash(cellIndex) {
-  _send({ type: 'CELL_FLASH', cellIndex });
-}
-
-function sendPlayerTurn(sequenceLength) {
-  _send({ type: 'PLAYER_TURN', sequenceLength });
-}
-
-function sendInputResult(cellIndex, correct, lives) {
-  _send({ type: 'INPUT_RESULT', cellIndex, correct, lives });
-}
-
-function sendRoundSuccess(round, score) {
-  _send({ type: 'ROUND_SUCCESS', round, score });
-}
-
-function sendGameOver(result) {
-  _send({ type: 'GAME_OVER', ...result });
-}
-
-/* ── GUEST: enviar input al HOST ─────────────────────────── */
-
-function sendReady() {
-  _send({ type: 'READY' });
-}
-
-function sendInput(cellIndex) {
-  _send({ type: 'INPUT', cellIndex });
-}
-
-/* ── Procesar mensajes recibidos ─────────────────────────── */
-
+/* ── Procesar mensajes ────────────────────────────────────── */
 function _handleMessage(msg) {
   if (!msg?.type) return;
 
   switch (msg.type) {
-
-    /* HOST recibe: */
+    /* HOST recibe */
     case 'READY':
-      /* GUEST está listo — el HOST puede arrancar el engine */
-      _cb.onGuestInput?.(-1);  // señal especial: guest listo
+      if (_cb.onGuestReady) _cb.onGuestReady();
+      else _queue.push(msg);   // encolar si aún no hay handler
       break;
 
     case 'INPUT':
-      /* GUEST envió un input — HOST lo procesa en su engine */
-      _cb.onGuestInput?.(msg.cellIndex);
+      if (_cb.onGuestInput) _cb.onGuestInput(msg.cellIndex);
+      else _queue.push(msg);
       break;
 
     case 'PONG':
       _latency = Math.round((performance.now() - _pingStart) / 2);
       break;
 
-    /* GUEST recibe: */
+    /* GUEST recibe */
+    case 'WELCOME':
+      sendReady();  // GUEST responde inmediatamente
+      break;
+
     case 'GAME_START':
-      _cb.onGameStart?.({ gridSize: msg.gridSize, lives: msg.lives, mode: msg.mode });
+      if (_cb.onGameStart) _cb.onGameStart({ gridSize:msg.gridSize, lives:msg.lives, mode:msg.mode });
+      else _queue.push(msg);
       break;
 
     case 'COUNTDOWN':
-      _cb.onCountdown?.(msg.n);
+      if (_cb.onCountdown) _cb.onCountdown(msg.n);
+      else _queue.push(msg);
       break;
 
     case 'CELL_FLASH':
-      _cb.onCellFlash?.(msg.cellIndex);
+      if (_cb.onCellFlash) _cb.onCellFlash(msg.cellIndex);
+      else _queue.push(msg);
       break;
 
     case 'PLAYER_TURN':
-      _cb.onPlayerTurn?.(msg.sequenceLength);
+      if (_cb.onPlayerTurn) _cb.onPlayerTurn(msg.sequenceLength);
+      else _queue.push(msg);
       break;
 
     case 'INPUT_RESULT':
-      _cb.onInputResult?.({
-        cellIndex: msg.cellIndex,
-        correct:   msg.correct,
-        lives:     msg.lives,
-      });
+      if (_cb.onInputResult) _cb.onInputResult({ cellIndex:msg.cellIndex, correct:msg.correct, lives:msg.lives });
+      else _queue.push(msg);
       break;
 
     case 'ROUND_SUCCESS':
-      _cb.onRoundSuccess?.({ round: msg.round, score: msg.score });
+      if (_cb.onRoundSuccess) _cb.onRoundSuccess({ round:msg.round, score:msg.score });
+      else _queue.push(msg);
       break;
 
     case 'GAME_OVER':
-      _cb.onGameOver?.({
-        score:       msg.score,
-        round:       msg.round,
-        isNewRecord: msg.isNewRecord,
-        isVictory:   msg.isVictory,
-        xpGained:    msg.xpGained,
-        winner:      msg.winner,
-      });
+      if (_cb.onGameOver) _cb.onGameOver(msg);
+      else _queue.push(msg);
       break;
 
     case 'PING':
-      _send({ type: 'PONG' });
+      _send({ type:'PONG' });
       break;
   }
 }
 
-function _send(data) {
-  Peer.send(data);
-}
-
-function _sendPing() {
-  _pingStart = performance.now();
-  _send({ type: 'PING' });
-}
+function _send(data) { Peer.send(data); }
 
 function getLatency() { return _latency; }
 
 export const OnlineEngine = {
-  init,
-  registerCallbacks,
-  /* HOST */
-  sendGameStart,
-  sendCountdown,
-  sendCellFlash,
-  sendPlayerTurn,
-  sendInputResult,
-  sendRoundSuccess,
-  sendGameOver,
-  /* GUEST */
-  sendReady,
-  sendInput,
-  /* Utils */
+  init, reset, registerCallbacks,
+  sendWelcome, sendGameStart, sendCountdown,
+  sendCellFlash, sendPlayerTurn, sendInputResult,
+  sendRoundSuccess, sendGameOver, sendPing,
+  sendReady, sendInput,
   getLatency,
 };
 

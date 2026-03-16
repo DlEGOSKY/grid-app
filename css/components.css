@@ -1330,3 +1330,150 @@ input[type="range"].slider::-moz-range-thumb {
   border-radius: var(--radius-full);
   animation: spin 700ms linear infinite;
 }
+
+/* ══════════════════════════════════════════════════════════
+   19. BURBUJAS DE JUGADOR — HUD Online
+   ══════════════════════════════════════════════════════════ */
+
+/* Contenedor de las dos burbujas lado a lado */
+.online-players {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-3) 0;
+  flex-shrink: 0;
+}
+
+/* Separador central VS */
+.online-players__vs {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: var(--weight-black);
+  letter-spacing: 0.2em;
+  color: var(--text-disabled);
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: 18px; /* alinea con el centro del círculo */
+}
+
+/* Burbuja individual */
+.player-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  transition: transform var(--dur-fast);
+}
+
+/* Anillo exterior — aparece y pulsa cuando es el turno */
+.player-bubble__ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  background: conic-gradient(
+    var(--bubble-color, var(--accent-primary)) 0%,
+    transparent 0%
+  );
+  transition: background var(--dur-normal);
+}
+
+/* Anillo relleno cuando es el turno activo */
+.player-bubble.is-active .player-bubble__ring {
+  background: conic-gradient(
+    var(--bubble-color, var(--accent-primary)) 100%,
+    var(--bubble-color, var(--accent-primary)) 100%
+  );
+  box-shadow: 0 0 20px var(--bubble-color, var(--glow-primary)),
+              0 0 40px color-mix(in srgb, var(--bubble-color, var(--glow-primary)) 30%, transparent);
+  animation: grid-player-pulse 700ms ease-in-out infinite;
+}
+
+/* Círculo interior */
+.player-bubble__circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast);
+}
+
+.player-bubble.is-active .player-bubble__circle {
+  background: color-mix(in srgb, var(--bubble-color) 15%, var(--bg-surface));
+}
+
+/* Iniciales */
+.player-bubble__initials {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: var(--weight-black);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  transition: color var(--dur-fast);
+}
+
+/* Nombre y etiqueta */
+.player-bubble__name {
+  font-family: var(--font-display);
+  font-size: clamp(0.62rem, 1.8vw, 0.72rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  max-width: 80px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-bubble__label {
+  font-family: var(--font-ui);
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+}
+
+/* Dots de vida debajo de la burbuja */
+.player-bubble__lives {
+  display: flex;
+  gap: 3px;
+  margin-top: 1px;
+}
+
+.player-bubble__life {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-subtle);
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+
+.player-bubble__life.on {
+  background: var(--bubble-color, var(--accent-primary));
+}
+
+/* Efecto de vida perdida */
+.player-bubble__life.losing {
+  animation: life-lost var(--dur-normal) forwards;
+}
+
+/* Burbuja local (yo) — ligeramente más grande */
+.player-bubble.is-me {
+  transform: scale(1.05);
+}
+
+.player-bubble.is-me .player-bubble__name::after {
+  content: ' ★';
+  color: var(--accent-gold);
+  font-size: 0.5rem;
+}

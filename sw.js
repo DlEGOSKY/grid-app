@@ -73,6 +73,14 @@ const PRECACHE_ASSETS = [
   '/js/screens/campaign-map.js',
   '/js/screens/pause.js',
   '/js/screens/game-over.js',
+  '/js/screens/online-lobby.js',
+  '/js/screens/guest-screen.js',
+  '/js/screens/notifications.js',
+
+  /* Red */
+  '/js/net/peer.js',
+  '/js/net/online-engine.js',
+  '/js/net/player-avatar.js',
 
   /* Iconos PWA */
   '/icons/icon-192.png',

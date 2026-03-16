@@ -24,6 +24,8 @@ import { CampaignConfig }   from '../game/modes/campaign.js';
 import { OnlineConfig }    from '../game/modes/online.js';
 import OnlineEngine        from '../net/online-engine.js';
 import Peer                from '../net/peer.js';
+import { OnlineSession }   from './online-lobby.js';
+import { createAvatarBubble, updateAvatarBubble } from '../net/player-avatar.js';
 
 const MODE_CONFIGS = {
   classic2:   Classic2Config,
@@ -204,6 +206,11 @@ function _setupModeExtras(el, mode, modeConfig) {
       Grid.setGridHidden(submode === MELODY_SUBMODES.AUDIO);
       Grid.setLabelsVisible(submode !== MELODY_SUBMODES.VISUAL);
     });
+  }
+
+  /* Online: montar burbujas de jugadores y conectar protocolo */
+  if (mode === 'online') {
+    _setupOnlineHUD(el, modeConfig);
   }
 
   /* Duelo: callback de cambio de jugador */
@@ -431,6 +438,49 @@ function _renderLives(el, lives) {
     if (i >= lives) dot.classList.add('is-lost');
     container.appendChild(dot);
   }
+}
+
+/* ── HUD Online: burbujas de jugadores ───────────────────── */
+function _setupOnlineHUD(el, modeConfig) {
+  const profile      = State.getState('profile');
+  const myName       = profile.name ?? 'Jugador';
+  const opponentName = OnlineSession.opponentName ?? 'Rival';
+
+  /* Crear contenedor de burbujas y reemplazar el header-center */
+  const headerCenter = el.querySelector('.game__header-center');
+  if (!headerCenter) return;
+
+  /* Guardar el score original arriba del contenedor de burbujas */
+  const scoreEl = $(el, 'score');
+  const roundEl = el.querySelector('.round-indicator');
+
+  /* Crear las dos burbujas */
+  const myBubble  = createAvatarBubble({ name: myName,       isMe: true,  lives: 3, active: false });
+  const opBubble  = createAvatarBubble({ name: opponentName, isMe: false, lives: 3, active: true });
+  const vs        = document.createElement('span');
+  vs.className    = 'online-players__vs';
+  vs.textContent  = 'VS';
+
+  const bubbleContainer = document.createElement('div');
+  bubbleContainer.className = 'online-players';
+  bubbleContainer.dataset.bind = 'online-players';
+  bubbleContainer.appendChild(myBubble);
+  bubbleContainer.appendChild(vs);
+  bubbleContainer.appendChild(opBubble);
+
+  /* Insertar el contenedor después del header */
+  const header = el.querySelector('.game__header');
+  header?.insertAdjacentElement('afterend', bubbleContainer);
+
+  /* Guardar referencias para actualizarlas */
+  el._myBubble = myBubble;
+  el._opBubble = opBubble;
+
+  /* Conectar el engine para que actualice las burbujas */
+  const origLivesUpdate = el._onLivesUpdate;
+  // el onLivesUpdate ya se registra en registerCallbacks como _updateLives(el, lives)
+  // pero para online necesitamos distinguir cuál jugador perdió vida
+  // El HOST sabe ambas vidas; para el GUEST solo sabemos la nuestra
 }
 
 function _showScoreFloat(el, text) {

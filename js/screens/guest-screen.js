@@ -21,8 +21,10 @@ import Router, { $, $q } from '../router.js';
 import State              from '../state.js';
 import Grid               from '../game/grid.js';
 import Synth              from '../audio/synth.js';
-import OnlineEngine       from '../net/online-engine.js';
-import Peer               from '../net/peer.js';
+import OnlineEngine        from '../net/online-engine.js';
+import Peer                from '../net/peer.js';
+import { OnlineSession }   from './online-lobby.js';
+import { createAvatarBubble, updateAvatarBubble } from '../net/player-avatar.js';
 
 /* Estado de la sesión del GUEST */
 let _el          = null;
@@ -70,8 +72,12 @@ export default {
       onDisconnect:   ()     => _onDisconnect(el),
     });
 
-    /* Señalizar al HOST que estamos listos */
-    OnlineEngine.sendReady();
+    /* Montar burbujas de jugadores */
+    _mountBubbles(el);
+
+    /* Los mensajes del HOST ya están siendo procesados por online-engine
+       (WELCOME ya lo manejó automáticamente → sendReady ya fue enviado).
+       Solo registramos los callbacks de UI aquí. */
 
     /* Fase label inicial */
     const label = $(el, 'phase-label');
@@ -246,6 +252,29 @@ function _setPhase(el, phase, text) {
   if (!label) return;
   label.textContent   = text;
   label.dataset.phase = phase;
+}
+
+/* ── Burbujas de jugadores ───────────────────────────────── */
+function _mountBubbles(el) {
+  const profile  = State.getState('profile');
+  const myName   = profile.name ?? 'Jugador';
+  const opName   = OnlineSession.opponentName ?? 'Host';
+
+  const myBubble = createAvatarBubble({ name: myName, isMe: true,  lives: 3, active: false });
+  const opBubble = createAvatarBubble({ name: opName, isMe: false, lives: 3, active: true  });
+  const vs       = document.createElement('span');
+  vs.className   = 'online-players__vs';
+  vs.textContent = 'VS';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'online-players';
+  wrap.appendChild(myBubble);
+  wrap.appendChild(vs);
+  wrap.appendChild(opBubble);
+
+  el.querySelector('.game__header')?.insertAdjacentElement('afterend', wrap);
+  el._myBubble = myBubble;
+  el._opBubble = opBubble;
 }
 
 /* ── Countdown overlay ───────────────────────────────────── */
