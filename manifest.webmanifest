@@ -1,0 +1,70 @@
+{
+  "name": "GRID — Memoria de Secuencias",
+  "short_name": "GRID",
+  "description": "Juego de memoria de secuencias visuales y auditivas. Pon a prueba tu memoria con 10 modos de juego únicos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080f",
+  "theme_color": "#08080f",
+  "lang": "es",
+  "dir": "ltr",
+
+  "categories": ["games", "entertainment"],
+
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+
+  "shortcuts": [
+    {
+      "name": "Clásico 3×3",
+      "short_name": "Clásico",
+      "description": "Inicia una partida en modo Clásico 3×3",
+      "url": "/?mode=classic3",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Contrarreloj",
+      "short_name": "Tiempo",
+      "description": "Inicia una partida en modo Contrarreloj",
+      "url": "/?mode=timeattack",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Campaña",
+      "short_name": "Campaña",
+      "description": "Continúa la Campaña",
+      "url": "/?screen=campaign",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+
+  "screenshots": [],
+
+  "prefer_related_applications": false
+}

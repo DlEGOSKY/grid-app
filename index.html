@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover,
+                 maximum-scale=1.0, user-scalable=no" />
+  <meta name="description"
+        content="GRID — Juego de memoria de secuencias visuales y auditivas" />
+  <meta name="theme-color" content="#08080f" />
+
+  <!-- PWA / Mobile -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GRID" />
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Fuentes: preconnect primero, luego la hoja de estilos.
+       El display=swap evita FOIT mientras cargan las fuentes. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap" />
+
+  <!-- CSS — orden obligatorio: tokens → base → animations → components → screens -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/screens/menu.css" />
+  <link rel="stylesheet" href="css/screens/game.css" />
+  <link rel="stylesheet" href="css/screens/profile.css" />
+  <link rel="stylesheet" href="css/screens/settings.css" />
+  <link rel="stylesheet" href="css/screens/campaign.css" />
+
+  <title>GRID</title>
+</head>
+
+<body>
+  <!-- ═══════════════════════════════════════════════════════
+       CONTENEDOR RAÍZ DE LA SPA
+       El router inyecta y retira pantallas aquí.
+       Nunca se modifica este div desde fuera de router.js.
+       ═══════════════════════════════════════════════════════ -->
+  <div id="app" role="main" aria-live="polite">
+
+    <!-- Las pantallas se montan aquí dinámicamente -->
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CONTENEDOR DE NOTIFICACIONES GLOBALES
+       Los toasts de logros y subida de nivel se montan aquí,
+       fuera de #app para no verse afectados por las transiciones
+       de pantalla del router.
+       ═══════════════════════════════════════════════════════ -->
+  <div id="notifications" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TEMPLATES DE PANTALLA
+       Cada <template> contiene el HTML completo de una pantalla.
+       El router usa template.content.cloneNode(true) para
+       montarlas. Esto evita innerHTML con strings y mantiene
+       el HTML semántico y auditable en un solo lugar.
+       ═══════════════════════════════════════════════════════ -->
+
+  <!-- ── SPLASH ─────────────────────────────────────────── -->
+  <template id="tpl-splash">
+    <section class="screen screen--splash" data-screen="splash" aria-label="Cargando GRID">
+      <div class="splash__content">
+        <div class="splash__logo" aria-hidden="true">
+          <span class="splash__letter" style="--letter-delay: 0ms">G</span>
+          <span class="splash__letter" style="--letter-delay: 80ms">R</span>
+          <span class="splash__letter" style="--letter-delay: 160ms">I</span>
+          <span class="splash__letter" style="--letter-delay: 240ms">D</span>
+        </div>
+        <p class="splash__tagline">Memoria. Secuencia. Precisión.</p>
+      </div>
+    </section>
+  </template>
+
+  <!-- ── MENÚ PRINCIPAL ─────────────────────────────────── -->
+  <template id="tpl-menu">
+    <section class="screen screen--menu" data-screen="menu" aria-label="Menú principal">
+
+      <!-- Header: logo + acciones de utilidad -->
+      <header class="menu__header">
+        <h1 class="menu__logo" aria-label="GRID">GRID</h1>
+        <div class="menu__header-actions">
+          <button class="btn btn--icon" data-action="open-leaderboard" aria-label="Tabla de puntuaciones">
+            <!-- Icono trofeo SVG inline -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2"/>
+              <path d="M18 9h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2"/>
+              <path d="M8 21h8"/>
+              <path d="M12 17v4"/>
+              <path d="M6 3h12v8a6 6 0 0 1-12 0V3z"/>
+            </svg>
+          </button>
+          <button class="btn btn--icon" data-action="open-settings" aria-label="Ajustes">
+            <!-- Icono engranaje SVG inline -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra de perfil compacta -->
+      <button class="menu__profile-bar" data-action="open-profile" aria-label="Ver perfil">
+        <div class="avatar" aria-hidden="true" data-bind="avatar">🟣</div>
+        <div class="menu__profile-xp-wrap">
+          <div class="menu__profile-name" data-bind="player-name">Jugador</div>
+          <div class="menu__profile-meta">
+            <span data-bind="player-level-title">Aprendiz</span>
+            <span aria-hidden="true">·</span>
+            <span data-bind="player-xp-text">0 XP</span>
+          </div>
+          <div class="xp-bar" role="progressbar" aria-label="Experiencia"
+               aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="xp-bar__fill" data-bind="xp-fill"></div>
+          </div>
+        </div>
+        <svg class="menu__profile-chevron" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+
+      <!-- Sección de modos -->
+      <p class="menu__section-title">Elige un modo</p>
+
+      <!-- Grid de modos — el JS inyecta las cards con data de modes/ -->
+      <div class="menu__modes" role="list" aria-label="Modos de juego"
+           data-bind="modes-grid">
+        <!-- Las .mode-card se generan dinámicamente por menu.js -->
+      </div>
+
+      <!-- Nav inferior -->
+      <nav class="menu__nav" aria-label="Navegación principal">
+        <button class="menu__nav-item" data-action="open-campaign" aria-label="Modo Campaña">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+          <span>Campaña</span>
+        </button>
+        <button class="menu__nav-item" data-action="open-leaderboard" aria-label="Puntuaciones">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Récords</span>
+        </button>
+        <button class="menu__nav-item" data-action="open-profile" aria-label="Perfil">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Perfil</span>
+        </button>
+        <button class="menu__nav-item" data-action="open-settings" aria-label="Ajustes">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+
+    </section>
+  </template>
+
+  <!-- ── JUEGO ───────────────────────────────────────────── -->
+  <template id="tpl-game">
+    <section class="screen screen--game" data-screen="game" aria-label="Pantalla de juego">
+
+      <header class="game__header">
+        <div>
+          <div class="game__mode-label" data-bind="mode-label">CLÁSICO</div>
+          <div class="lives" data-bind="lives-container" aria-label="Vidas restantes">
+            <!-- Los .lives__dot se generan por game-screen.js -->
+          </div>
+        </div>
+
+        <div class="game__header-center">
+          <div class="score-display tabular-nums" data-bind="score"
+               aria-label="Puntuación" aria-live="polite">0</div>
+          <div class="round-indicator" aria-label="Ronda">
+            <span class="round-indicator__number tabular-nums" data-bind="round">1</span>
+            <span class="round-indicator__label">ronda</span>
+          </div>
+        </div>
+
+        <div class="game__header-right">
+          <button class="btn btn--icon" data-action="pause" aria-label="Pausar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16"/>
+              <rect x="14" y="4" width="4" height="16"/>
+            </svg>
+          </button>
+          <div class="timer-display tabular-nums" data-bind="timer"
+               aria-label="Tiempo" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <!-- Barra de timer (solo visible en modo timeattack) -->
+      <div class="timer-bar" data-bind="timer-bar" hidden>
+        <div class="timer-bar__fill" data-bind="timer-bar-fill"></div>
+      </div>
+
+      <!-- Área del grid -->
+      <div class="game__grid-area">
+        <div class="grid-wrapper" data-bind="grid-wrapper">
+          <!-- El .grid y las .cell se generan por grid.js -->
+          <div class="grid" data-bind="grid" role="group" aria-label="Cuadrícula de juego"></div>
+          <!-- El .countdown-overlay se monta por game-screen.js cuando aplica -->
+          <!-- El .pulse-ring se monta programáticamente en cada ronda ganada -->
+        </div>
+      </div>
+
+      <!-- Etiqueta de fase -->
+      <p class="game__phase-label" data-bind="phase-label"
+         data-phase="watch" aria-live="polite">Observa la secuencia</p>
+
+      <!-- Combo (oculto hasta que hay combo activo) -->
+      <div class="combo-display" data-bind="combo" aria-live="polite"></div>
+
+      <!-- Modificadores activos (modo Caos) -->
+      <div class="game__modifiers" data-bind="modifiers" aria-live="polite"></div>
+
+      <footer class="game__footer">
+        <div class="game__footer-left"></div>
+        <div class="game__footer-right">
+          <!-- Botones contextuales según el modo — inyectados por game-screen.js -->
+        </div>
+      </footer>
+
+    </section>
+  </template>
+
+  <!-- ── PAUSA ───────────────────────────────────────────── -->
+  <template id="tpl-pause">
+    <div class="overlay is-visible" data-screen="pause" role="dialog"
+         aria-modal="true" aria-label="Juego en pausa">
+      <div class="modal">
+        <h2 class="modal__title">PAUSA</h2>
+        <p class="modal__subtitle" data-bind="pause-score">Puntuación: 0</p>
+        <div class="modal__actions">
+          <button class="btn btn--primary btn--lg" data-action="resume">
+            Continuar
+          </button>
+          <button class="btn btn--secondary" data-action="restart">
+            Reiniciar
+          </button>
+          <button class="btn btn--secondary" data-action="quit-to-menu">
+            Salir al menú
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ── GAME OVER ───────────────────────────────────────── -->
+  <template id="tpl-game-over">
+    <div class="overlay is-visible" data-screen="game-over" role="dialog"
+         aria-modal="true" aria-label="Fin del juego">
+      <div class="modal">
+        <p class="modal__subtitle" data-bind="game-over-mode">CLÁSICO 3×3</p>
+        <h2 class="modal__title" data-bind="game-over-title">FIN DEL JUEGO</h2>
+
+        <!-- Nuevo récord (oculto si no aplica) -->
+        <div class="new-record-banner" data-bind="new-record" hidden>
+          <span aria-hidden="true">★</span>
+          <span class="new-record-banner__text">Nuevo Récord</span>
+        </div>
+
+        <!-- Score principal -->
+        <div style="text-align:center">
+          <div class="score-display tabular-nums" data-bind="final-score"
+               aria-label="Puntuación final">0</div>
+          <p class="modal__subtitle" style="margin-top:4px">
+            Ronda <strong data-bind="final-round">1</strong>
+          </p>
+        </div>
+
+        <!-- XP ganado -->
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="xp-bar__label">
+            <span>XP ganado</span>
+            <span data-bind="xp-gained" style="color:var(--accent-gold);font-weight:700">+0</span>
+          </div>
+          <div class="xp-bar">
+            <div class="xp-bar__fill" data-bind="xp-fill"></div>
+          </div>
+          <div class="xp-bar__label">
+            <span data-bind="level-label">Nivel 1</span>
+            <span data-bind="xp-remaining">0 XP para el siguiente</span>
+          </div>
+        </div>
+
+        <div class="modal__actions">
+          <button class="btn btn--primary btn--lg" data-action="play-again">
+            Jugar de nuevo
+          </button>
+          <button class="btn btn--secondary" data-action="quit-to-menu">
+            Menú principal
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ── PERFIL ──────────────────────────────────────────── -->
+  <template id="tpl-profile">
+    <section class="screen screen--profile" data-screen="profile" aria-label="Perfil del jugador">
+
+      <header class="profile__header">
+        <button class="btn btn--icon" data-action="back" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="profile__header-title">Perfil</h2>
+        <button class="btn btn--icon" data-action="edit-profile" aria-label="Editar perfil">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="profile__body">
+
+        <!-- Identidad -->
+        <div class="profile__identity">
+          <div class="avatar" data-bind="avatar" aria-hidden="true">🟣</div>
+          <div class="profile__identity-info">
+            <div class="profile__name" data-bind="player-name">Jugador</div>
+            <div class="profile__level-row">
+              <div class="level-badge">
+                <span class="level-badge__number" data-bind="level">1</span>
+                <span class="level-badge__label">Nivel</span>
+              </div>
+              <span class="modal__subtitle" data-bind="level-title">Aprendiz</span>
+            </div>
+            <div class="profile__xp-section">
+              <div class="xp-bar__label">
+                <span data-bind="xp-current">0 XP</span>
+                <span data-bind="xp-next">/ 500 XP</span>
+              </div>
+              <div class="xp-bar" role="progressbar" aria-label="Progreso de nivel"
+                   aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="xp-bar__fill" data-bind="xp-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Estadísticas -->
+        <div>
+          <p class="profile__section-title">Estadísticas globales</p>
+          <div class="profile__stats-grid" data-bind="stats-grid">
+            <!-- stat-item generados por profile.js -->
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Mejores puntuaciones -->
+        <div>
+          <p class="profile__section-title">Mejores puntuaciones</p>
+          <div class="profile__best-scores" data-bind="best-scores">
+            <!-- best-score-row generados por profile.js -->
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Logros -->
+        <div>
+          <div style="display:flex;align-items:center;margin-bottom:12px">
+            <p class="profile__section-title" style="margin-bottom:0">Logros</p>
+            <span class="profile__achievements-count" data-bind="achievements-count">0/30</span>
+          </div>
+          <div class="profile__achievements-list" data-bind="achievements-list">
+            <!-- achievement-item generados por profile.js -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </template>
+
+  <!-- ── AJUSTES ─────────────────────────────────────────── -->
+  <template id="tpl-settings">
+    <section class="screen screen--settings" data-screen="settings" aria-label="Ajustes">
+
+      <header class="settings__header">
+        <button class="btn btn--icon" data-action="back" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="settings__header-title">Ajustes</h2>
+      </header>
+
+      <div class="settings__body">
+
+        <!-- Audio -->
+        <div class="settings__group">
+          <p class="settings__group-title">Audio</p>
+
+          <div class="settings__field">
+            <div class="slider-control">
+              <div class="slider-control__header">
+                <label class="slider-control__label" for="vol-master">Volumen maestro</label>
+                <span class="slider-control__value" data-bind="vol-master-val">80</span>
+              </div>
+              <input id="vol-master" type="range" class="slider"
+                     min="0" max="100" value="80"
+                     data-setting="volume" aria-label="Volumen maestro" />
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-control__header">
+                <label class="slider-control__label" for="vol-sfx">Efectos</label>
+                <span class="slider-control__value" data-bind="vol-sfx-val">80</span>
+              </div>
+              <input id="vol-sfx" type="range" class="slider"
+                     min="0" max="100" value="80"
+                     data-setting="sfxVolume" aria-label="Volumen de efectos" />
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-control__header">
+                <label class="slider-control__label" for="vol-ambient">Ambiente</label>
+                <span class="slider-control__value" data-bind="vol-ambient-val">40</span>
+              </div>
+              <input id="vol-ambient" type="range" class="slider"
+                     min="0" max="100" value="40"
+                     data-setting="ambientVolume" aria-label="Volumen ambiental" />
+            </div>
+          </div>
+
+          <div class="settings__field">
+            <span class="settings__field-label">Instrumento</span>
+            <div class="option-selector" role="group" aria-label="Instrumento">
+              <button class="option-selector__item is-selected"
+                      data-setting="instrument" data-value="piano">Piano</button>
+              <button class="option-selector__item"
+                      data-setting="instrument" data-value="marimba">Marimba</button>
+              <button class="option-selector__item"
+                      data-setting="instrument" data-value="bell">Campana</button>
+              <button class="option-selector__item"
+                      data-setting="instrument" data-value="retro">Retro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual -->
+        <div class="settings__group">
+          <p class="settings__group-title">Visual</p>
+
+          <div class="settings__field">
+            <span class="settings__field-label">Tema</span>
+            <div class="theme-grid" role="group" aria-label="Tema visual">
+              <label class="theme-option is-selected" data-setting="theme" data-value="dark">
+                <div class="theme-option__preview" data-theme-preview="dark"></div>
+                <span class="theme-option__name">Oscuro</span>
+              </label>
+              <label class="theme-option" data-setting="theme" data-value="light">
+                <div class="theme-option__preview" data-theme-preview="light"></div>
+                <span class="theme-option__name">Claro</span>
+              </label>
+              <label class="theme-option" data-setting="theme" data-value="amoled">
+                <div class="theme-option__preview" data-theme-preview="amoled"></div>
+                <span class="theme-option__name">AMOLED</span>
+              </label>
+              <label class="theme-option" data-setting="theme" data-value="neon">
+                <div class="theme-option__preview" data-theme-preview="neon"></div>
+                <span class="theme-option__name">Neón</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings__field">
+            <span class="settings__field-label">Velocidad de flash</span>
+            <div class="option-selector" role="group" aria-label="Velocidad de flash">
+              <button class="option-selector__item"
+                      data-setting="flashSpeed" data-value="slow">Lenta</button>
+              <button class="option-selector__item is-selected"
+                      data-setting="flashSpeed" data-value="normal">Normal</button>
+              <button class="option-selector__item"
+                      data-setting="flashSpeed" data-value="fast">Rápida</button>
+              <button class="option-selector__item"
+                      data-setting="flashSpeed" data-value="extreme">Extrema</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jugabilidad -->
+        <div class="settings__group">
+          <p class="settings__group-title">Jugabilidad</p>
+
+          <div class="settings__row">
+            <div class="settings__row-info">
+              <span class="settings__row-label">Vibración</span>
+              <span class="settings__row-desc">Feedback háptico en celdas y errores</span>
+            </div>
+            <label class="toggle" aria-label="Activar vibración">
+              <input type="checkbox" class="toggle__input"
+                     data-setting="vibration" checked />
+              <div class="toggle__track">
+                <div class="toggle__thumb"></div>
+              </div>
+            </label>
+          </div>
+
+          <div class="settings__row">
+            <div class="settings__row-info">
+              <span class="settings__row-label">Reducir movimiento</span>
+              <span class="settings__row-desc">Desactiva animaciones decorativas</span>
+            </div>
+            <label class="toggle" aria-label="Reducir movimiento">
+              <input type="checkbox" class="toggle__input"
+                     data-setting="reducedMotion" />
+              <div class="toggle__track">
+                <div class="toggle__thumb"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Idioma -->
+        <div class="settings__group">
+          <p class="settings__group-title">Idioma</p>
+          <div class="settings__field">
+            <div class="option-selector" role="group" aria-label="Idioma">
+              <button class="option-selector__item is-selected"
+                      data-setting="language" data-value="es">Español</button>
+              <button class="option-selector__item"
+                      data-setting="language" data-value="en">English</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer con versión -->
+        <div class="settings__footer">
+          <span class="settings__version">GRID v1.0.0</span>
+        </div>
+
+      </div>
+    </section>
+  </template>
+
+  <!-- ── LEADERBOARD ────────────────────────────────────── -->
+  <template id="tpl-leaderboard">
+    <section class="screen screen--profile" data-screen="leaderboard" aria-label="Tabla de puntuaciones">
+
+      <header class="profile__header">
+        <button class="btn btn--icon" data-action="back" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="profile__header-title">Récords</h2>
+      </header>
+
+      <div class="profile__body">
+        <!-- Tabs de modo -->
+        <div class="tabs" role="tablist" aria-label="Seleccionar modo"
+             data-bind="leaderboard-tabs">
+          <!-- .tabs__item generados por leaderboard.js -->
+        </div>
+
+        <!-- Lista de scores -->
+        <div style="display:flex;flex-direction:column;gap:8px"
+             data-bind="leaderboard-list" role="list"
+             aria-label="Puntuaciones">
+          <!-- .leaderboard-row generados por leaderboard.js -->
+        </div>
+      </div>
+
+    </section>
+  </template>
+
+  <!-- ── CAMPAÑA (mapa) ──────────────────────────────────── -->
+  <template id="tpl-campaign">
+    <section class="screen screen--campaign" data-screen="campaign" aria-label="Mapa de campaña">
+
+      <header class="campaign__header">
+        <button class="btn btn--icon" data-action="back" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="campaign__header-title">Campaña</h2>
+        <p class="campaign__progress-label">
+          <span data-bind="levels-completed">0</span>/30
+        </p>
+      </header>
+
+      <div class="campaign__map-scroll" data-bind="map-scroll">
+        <!-- Mundos y nodos generados por campaign-map.js -->
+      </div>
+
+      <!-- Popup de nivel -->
+      <div class="campaign__level-popup" data-bind="level-popup"
+           role="dialog" aria-modal="true" aria-label="Información del nivel">
+        <div class="campaign__level-popup-header">
+          <span class="campaign__level-number" data-bind="popup-level-number">Nivel 1</span>
+          <div class="campaign__level-stars" aria-label="Estrellas obtenidas">
+            <span class="campaign__level-star" data-star="1" aria-hidden="true">★</span>
+            <span class="campaign__level-star" data-star="2" aria-hidden="true">★</span>
+            <span class="campaign__level-star" data-star="3" aria-hidden="true">★</span>
+          </div>
+        </div>
+        <div class="campaign__level-name" data-bind="popup-level-name">Nombre del nivel</div>
+        <p class="campaign__level-objective" data-bind="popup-objective">Objetivo del nivel</p>
+        <div class="campaign__level-popup-actions">
+          <button class="btn btn--primary btn--lg" style="flex:1" data-action="play-level">
+            Jugar
+          </button>
+          <button class="btn btn--icon" data-action="close-popup" aria-label="Cerrar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </template>
+
+  <!-- ══════════════════════════════════════════════════════
+       PUNTO DE ENTRADA JS
+       type="module" habilita ES Modules nativos y defer implícito.
+       El módulo main.js importa todo el árbol de dependencias.
+       ══════════════════════════════════════════════════════ -->
+  <script type="module" src="js/main.js"></script>
+
+  <!-- ══════════════════════════════════════════════════════
+       REGISTRO DEL SERVICE WORKER
+       Se hace inline y sin módulo para que el SW se registre
+       lo antes posible, antes de que main.js termine de cargar.
+       ══════════════════════════════════════════════════════ -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      // Esperar a que el documento esté completamente cargado
+      // para no competir con recursos críticos de primera carga.
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('/sw.js', { scope: '/' })
+          .then(reg => {
+            console.log('[SW] Registrado, scope:', reg.scope);
+          })
+          .catch(err => {
+            // El SW es una mejora progresiva: el juego funciona sin él.
+            console.warn('[SW] Registro fallido:', err);
+          });
+      });
+    }
+  </script>
+
+</body>
+</html>
