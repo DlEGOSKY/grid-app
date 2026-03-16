@@ -72,15 +72,10 @@ export default {
     _timer = setTimeout(async () => {
       await Router.replace('menu');
 
-      /* Procesar deep link si lo hay */
       const startMode   = SessionIntent.take('startMode');
       const startScreen = SessionIntent.take('startScreen');
-
-      if (startScreen) {
-        Router.navigate(startScreen);
-      } else if (startMode) {
-        Router.navigate('game', { mode: startMode });
-      }
+      if (startScreen) Router.navigate(startScreen);
+      else if (startMode) Router.navigate('game', { mode: startMode });
     }, 1800);
   },
 

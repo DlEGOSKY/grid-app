@@ -20,10 +20,12 @@ const AVATAR_COLORS = [
 ];
 
 /**
- * Obtener color determinista de un nombre.
- * El mismo nombre siempre produce el mismo color.
+ * Obtener color de avatar para un jugador.
+ * Si se provee un color guardado (profile.avatarColor), lo usa directamente.
+ * Si no, genera uno determinista a partir del nombre.
  */
-export function getAvatarColor(name = '') {
+export function getAvatarColor(name = '', savedColor = null) {
+  if (savedColor) return savedColor;
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = (hash * 31 + name.charCodeAt(i)) & 0xffffffff;
@@ -45,15 +47,16 @@ export function getInitials(name = '') {
  * Crear el elemento DOM de una burbuja de jugador.
  *
  * @param {Object} opts
- * @param {string} opts.name       - Nombre del jugador
- * @param {string} [opts.label]    - "Tú" | "Rival"
- * @param {boolean} [opts.isMe]    - true = jugador local
- * @param {number}  [opts.lives]   - vidas actuales (0-3)
- * @param {boolean} [opts.active]  - true = es su turno
+ * @param {string} opts.name         - Nombre del jugador
+ * @param {string} [opts.savedColor] - Color guardado en el perfil (anula el hash)
+ * @param {string} [opts.label]      - "Tú" | "Rival"
+ * @param {boolean} [opts.isMe]      - true = jugador local
+ * @param {number}  [opts.lives]     - vidas actuales (0-3)
+ * @param {boolean} [opts.active]    - true = es su turno
  * @returns {HTMLElement}
  */
-export function createAvatarBubble({ name, label, isMe = false, lives = 3, active = false }) {
-  const color    = getAvatarColor(name);
+export function createAvatarBubble({ name, savedColor, label, isMe = false, lives = 3, active = false }) {
+  const color    = getAvatarColor(name, savedColor);
   const initials = getInitials(name);
 
   const wrap = document.createElement('div');

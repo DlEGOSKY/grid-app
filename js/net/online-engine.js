@@ -14,6 +14,7 @@ import Peer from './peer.js';
 /* Cola de mensajes recibidos antes de que los handlers estén listos */
 const _queue = [];
 let _initialized = false;
+let _guestName   = null;   // nombre local cuando somos GUEST
 
 const _cb = {
   onGuestReady:    null,
@@ -26,6 +27,8 @@ const _cb = {
   onCountdown:     null,
   onGameStart:     null,
   onDisconnect:    null,
+  onTurnPhase:     null,
+  onWelcome:       null,   // GUEST recibe nombre del HOST
 };
 
 let _latency  = 0;
@@ -42,9 +45,12 @@ function init() {
 /* ── Reiniciar entre partidas ─────────────────────────────── */
 function reset() {
   _initialized = false;
+  _guestName   = null;
   _queue.length = 0;
   Object.keys(_cb).forEach(k => _cb[k] = null);
 }
+
+function setGuestName(name) { _guestName = name; }
 
 function registerCallbacks(callbacks) {
   Object.assign(_cb, callbacks);
@@ -55,7 +61,7 @@ function registerCallbacks(callbacks) {
 }
 
 /* ── HOST → GUEST ─────────────────────────────────────────── */
-function sendWelcome()                    { _send({ type:'WELCOME' }); }
+function sendWelcome(hostName)             { _send({ type:'WELCOME', hostName }); }
 function sendGameStart(g, l, m)           { _send({ type:'GAME_START', gridSize:g, lives:l, mode:m }); }
 function sendCountdown(n)                 { _send({ type:'COUNTDOWN', n }); }
 function sendCellFlash(idx)               { _send({ type:'CELL_FLASH', cellIndex:idx }); }
@@ -64,9 +70,10 @@ function sendInputResult(idx, ok, lives)  { _send({ type:'INPUT_RESULT', cellInd
 function sendRoundSuccess(round, score)   { _send({ type:'ROUND_SUCCESS', round, score }); }
 function sendGameOver(result)             { _send({ type:'GAME_OVER', ...result }); }
 function sendPing()                       { _pingStart = performance.now(); _send({ type:'PING' }); }
+function sendTurnPhase(phase)             { _send({ type:'TURN_PHASE', phase }); }
 
 /* ── GUEST → HOST ─────────────────────────────────────────── */
-function sendReady()          { _send({ type:'READY' }); }
+function sendReady(guestName)  { _send({ type:'READY', guestName }); }
 function sendInput(cellIndex) { _send({ type:'INPUT', cellIndex }); }
 
 /* ── Procesar mensajes ────────────────────────────────────── */
@@ -76,8 +83,8 @@ function _handleMessage(msg) {
   switch (msg.type) {
     /* HOST recibe */
     case 'READY':
-      if (_cb.onGuestReady) _cb.onGuestReady();
-      else _queue.push(msg);   // encolar si aún no hay handler
+      if (_cb.onGuestReady) _cb.onGuestReady(msg.guestName ?? 'Rival');
+      else _queue.push(msg);
       break;
 
     case 'INPUT':
@@ -91,7 +98,9 @@ function _handleMessage(msg) {
 
     /* GUEST recibe */
     case 'WELCOME':
-      sendReady();  // GUEST responde inmediatamente
+      sendReady(_guestName ?? 'Rival');  // sendReady siempre, sin esperar callback
+      if (_cb.onWelcome) _cb.onWelcome(msg.hostName ?? 'Host');
+      else _queue.push(msg);  // encolar hostName para cuando llegue el handler
       break;
 
     case 'GAME_START':
@@ -132,6 +141,11 @@ function _handleMessage(msg) {
     case 'PING':
       _send({ type:'PONG' });
       break;
+
+    case 'TURN_PHASE':
+      if (_cb.onTurnPhase) _cb.onTurnPhase(msg.phase);
+      else _queue.push(msg);
+      break;
   }
 }
 
@@ -140,10 +154,10 @@ function _send(data) { Peer.send(data); }
 function getLatency() { return _latency; }
 
 export const OnlineEngine = {
-  init, reset, registerCallbacks,
+  init, reset, registerCallbacks, setGuestName,
   sendWelcome, sendGameStart, sendCountdown,
   sendCellFlash, sendPlayerTurn, sendInputResult,
-  sendRoundSuccess, sendGameOver, sendPing,
+  sendRoundSuccess, sendGameOver, sendPing, sendTurnPhase,
   sendReady, sendInput,
   getLatency,
 };

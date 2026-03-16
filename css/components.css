@@ -1343,6 +1343,8 @@ input[type="range"].slider::-moz-range-thumb {
   gap: var(--space-6);
   padding: var(--space-3) 0;
   flex-shrink: 0;
+  position: relative;
+  z-index: var(--z-hud);   /* encima del grid (z-grid=10, z-hud=20) */
 }
 
 /* Separador central VS */

@@ -17,6 +17,7 @@ import Router     from '../router.js';
 import Synth      from '../audio/synth.js';
 import Peer       from '../net/peer.js';
 import OnlineEngine from '../net/online-engine.js';
+import State       from '../state.js';
 
 /* Perfil de los jugadores para el HUD de burbuja */
 export const OnlineSession = {
@@ -203,12 +204,16 @@ async function _renderHost(panel) {
 
     /* Cuando el GUEST conecta, el peer.js llama onConnected */
     Peer.onConnected(() => {
-      /* PASO 1: enviar WELCOME — el GUEST responderá con READY automáticamente */
-      OnlineEngine.sendWelcome();
+      const myName = State.getState('profile').name ?? 'Host';
+      OnlineSession.myName = myName;
 
-      /* PASO 2: esperar READY del GUEST AQUÍ, en el lobby */
+      /* PASO 1: enviar WELCOME con nombre del HOST */
+      OnlineEngine.sendWelcome(myName);
+
+      /* PASO 2: esperar READY del GUEST con su nombre */
       OnlineEngine.registerCallbacks({
-        onGuestReady: () => {
+        onGuestReady: (guestName) => {
+          OnlineSession.opponentName = guestName ?? 'Rival';
           const dot  = document.getElementById('lc-dot');
           const stat = document.getElementById('lc-status');
           if (dot)  { dot.className = 'lobby__dot connected'; }
@@ -280,10 +285,19 @@ function _renderGuest(panel) {
     if (stat) { stat.textContent = 'Conectando...'; }
 
     try {
+      /* Registrar nombre del GUEST para que se envíe en el READY */
+      const myName = State.getState('profile').name ?? 'Rival';
+      OnlineSession.myName = myName;
+      OnlineEngine.setGuestName(myName);
+
       await Peer.join(code);
 
       /* Registrar callbacks ANTES de que llegue WELCOME/GAME_START */
       OnlineEngine.registerCallbacks({
+        onWelcome: (hostName) => {
+          /* Guardamos el nombre del HOST para mostrarlo en el HUD */
+          OnlineSession.opponentName = hostName ?? 'Host';
+        },
         onDisconnect: () => {
           if (dot)  { dot.className = 'lobby__dot error'; }
           if (stat) { stat.textContent = 'Conexión perdida.'; }
@@ -296,9 +310,6 @@ function _renderGuest(panel) {
         if (dot)  { dot.className = 'lobby__dot connected'; }
         if (stat) { stat.textContent = 'Conectado — esperando al host...'; }
 
-        /* El GUEST espera el WELCOME del HOST.
-           online-engine maneja WELCOME → sendReady() automáticamente.
-           Aquí solo esperamos para navegar cuando estemos listos. */
         OnlineSession.role = 'guest';
         Synth.playCountdownGo();
 

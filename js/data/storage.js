@@ -381,6 +381,17 @@ async function clearAll() {
   ]);
 }
 
+/**
+ * Limpiar solo la sesión local (perfil en caché).
+ * Llamar al hacer logout para que el próximo login
+ * cargue el perfil fresco del servidor.
+ */
+function clearLocalSession() {
+  try {
+    localStorage.removeItem(`${NS}profile`);
+  } catch { /* silencioso */ }
+}
+
 
 /* ══════════════════════════════════════════════════════════
    UTILIDAD INTERNA — Merge profundo
@@ -439,6 +450,7 @@ export const Storage = {
   /* Hidratación */
   loadAll,
   clearAll,
+  clearLocalSession,
 };
 
 export default Storage;

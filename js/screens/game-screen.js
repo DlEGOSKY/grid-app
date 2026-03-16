@@ -455,7 +455,8 @@ function _setupOnlineHUD(el, modeConfig) {
   const roundEl = el.querySelector('.round-indicator');
 
   /* Crear las dos burbujas */
-  const myBubble  = createAvatarBubble({ name: myName,       isMe: true,  lives: 3, active: false });
+  const mySaved  = profile.avatarColor ?? null;
+  const myBubble  = createAvatarBubble({ name: myName, savedColor: mySaved, isMe: true,  lives: 3, active: false });
   const opBubble  = createAvatarBubble({ name: opponentName, isMe: false, lives: 3, active: true });
   const vs        = document.createElement('span');
   vs.className    = 'online-players__vs';

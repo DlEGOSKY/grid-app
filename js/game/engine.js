@@ -147,6 +147,8 @@ async function startGame(config) {
  */
 function handleInput(cellIndex) {
   if (_state !== ENGINE_STATES.WAITING) return;
+  /* El modo Online puede bloquear el input del HOST durante el turno del GUEST */
+  if (_modeConfig.isHostBlocked?.(_engineAPI)) return;
 
   /* Cancelar el timeout de input — el jugador está respondiendo */
   _clearInputTimeout();
@@ -446,7 +448,7 @@ async function _triggerGameOver(isVictory = false) {
     Synth.playNewRecord();
   }
 
-  /* Guardar en DB */
+  /* Guardar en DB local */
   await DB.addScore({
     mode:       _mode,
     playerName: State.getState('profile').name,
@@ -454,6 +456,14 @@ async function _triggerGameOver(isVictory = false) {
     maxLevel:   _round,
     duration,
   });
+
+  /* Guardar en Supabase (rankings globales) */
+  _saveScoreToSupabase({
+    mode: _mode,
+    score: _score,
+    maxLevel: _round,
+    duration,
+  }).catch(() => { /* silencioso si no hay red */ });
 
   await DB.addHistory({
     mode:     _mode,
@@ -676,6 +686,29 @@ const _engineAPI = {
 /* ── Utilidad: espera async ──────────────────────────────── */
 function _wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+/* ── Guardar score en Supabase (global leaderboard) ──────── */
+async function _saveScoreToSupabase({ mode, score, maxLevel, duration }) {
+  try {
+    const { getSupabase } = await import('../data/supabase.js');
+    const sb = await getSupabase();
+    const profile = State.getState('profile');
+    if (!profile?.id) return;  // sin sesión, no guardar
+
+    await sb.from('scores').insert({
+      user_id:    profile.id,
+      username:   profile.name,
+      avatar_color: profile.avatarColor ?? '#5b5bff',
+      mode,
+      score,
+      max_level:  maxLevel,
+      duration,
+    });
+  } catch (err) {
+    console.warn('[Engine] Supabase score save failed:', err.message);
+  }
 }
 
 

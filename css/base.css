@@ -244,3 +244,30 @@ p {
   background-color: var(--accent-primary);
   color: var(--text-inverse);
 }
+
+/* ── Account Setup Screen ─────────────────────────────────── */
+.screen--account-setup {
+  background: var(--bg-base);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* ── Leaderboard Screen ─────────────────────────────────── */
+.screen--leaderboard {
+  background: var(--bg-base);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* ── Auth Screen ─────────────────────────────────────────── */
+.screen--auth {
+  background: var(--bg-base);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+

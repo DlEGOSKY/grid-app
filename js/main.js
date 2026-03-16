@@ -21,6 +21,8 @@ import State  from './state.js';
 import Router from './router.js';
 import DB      from './data/db.js';
 import Storage from './data/storage.js';
+import { getSession, fetchProfile, profileToState, onAuthChange, signOut } from './data/auth.js';
+import { getSupabase } from './data/supabase.js';
 
 /* Módulos de pantalla */
 import SplashScreen    from './screens/splash.js';
@@ -34,6 +36,7 @@ import PauseScreen     from './screens/pause.js';
 import GameOverScreen  from './screens/game-over.js';
 import OnlineLobbyScreen from './screens/online-lobby.js';
 import GuestScreen       from './screens/guest-screen.js';
+import AuthScreen        from './screens/auth.js';
 
 /* Motor de audio — singleton, se inicializa al primer gesto del usuario */
 import Synth from './audio/synth.js';
@@ -54,10 +57,18 @@ import { SessionIntent } from './session-intent.js';
 async function init() {
   try {
 
+    /* ── 0. Inicializar Supabase SDK en paralelo con IndexedDB ── */
+    const supabaseReady = getSupabase().catch(err => {
+      console.warn('[Main] Supabase no disponible:', err.message);
+    });
+
     /* ── 1. Base de datos IndexedDB ──────────────────────── */
     if (DB.isAvailable()) {
       await DB.init();
     }
+
+    /* Esperar que Supabase esté listo antes de verificar sesión */
+    await supabaseReady;
 
     /* ── 2. Cargar datos persistidos ─────────────────────── */
     const { profile, settings, campaign, achievements } =
@@ -89,6 +100,7 @@ async function init() {
 
     /* ── 5. Registrar pantallas en el router ─────────────── */
     Router.registerScreen('splash',      SplashScreen);
+    Router.registerScreen('auth',        AuthScreen);
     Router.registerScreen('menu',        MenuScreen);
     Router.registerScreen('game',        GameScreen);
     Router.registerScreen('profile',     ProfileScreen);
@@ -109,20 +121,30 @@ async function init() {
     /* ── 8. Inicializar notificaciones globales ───────────── */
     initNotifications();
 
-    /* ── 8. Listeners de sistema ─────────────────────────── */
+    /* ── 8b. Listeners de sistema ────────────────────────── */
     _registerSystemListeners();
 
-    /* ── 9. Arrancar — splash → menú ─────────────────────── */
-    /* Si la URL tiene ?mode=X o ?screen=Y (shortcuts del manifest),
-       navegar directamente al modo o pantalla indicada.          */
-    const urlParams = new URLSearchParams(window.location.search);
-    const deepMode  = urlParams.get('mode');
+    /* ── 9. Comprobar sesión de Supabase ─────────────────── */
+    const session = await getSession();
+
+    if (session) {
+      /* Sesión activa: cargar perfil desde Supabase */
+      const supaProfile = await fetchProfile(session.user.id);
+      if (supaProfile) {
+        const stateProfile = profileToState(supaProfile);
+        State.dispatch('SET_PROFILE', stateProfile);
+      }
+      /* Ir al splash → menú */
+      await Router.navigate('splash');
+    } else {
+      /* Sin sesión: mostrar pantalla de login */
+      await Router.navigate('auth');
+    }
+
+    /* ── 10. Deep links ──────────────────────────────────── */
+    const urlParams  = new URLSearchParams(window.location.search);
+    const deepMode   = urlParams.get('mode');
     const deepScreen = urlParams.get('screen');
-
-    await Router.navigate('splash');
-
-    /* El splash navega al menú al terminar su animación.
-       Si hay deep link, el menú lo procesará en onMount. */
     if (deepMode)   SessionIntent.set('startMode',   deepMode);
     if (deepScreen) SessionIntent.set('startScreen', deepScreen);
 
@@ -164,6 +186,18 @@ function _registerGlobalActions() {
 
   Router.onAction('open-online', () => {
     Router.navigate('online-lobby');
+  });
+
+  Router.onAction('logout', async () => {
+    await signOut();
+    /* Limpiar state */
+    State.dispatch('SET_PROFILE', {
+      name: 'Jugador', avatarColor: '#5b5bff',
+      xp: 0, level: 1, createdAt: null,
+      stats: { gamesPlayed:0, gamesWon:0, totalRounds:0,
+               bestStreak:0, totalPlaytime:0, accuracyRate:0, bestScores:{} },
+    });
+    Router.replace('auth');
   });
 
   Router.onAction('quit-to-menu', async () => {

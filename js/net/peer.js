@@ -1,102 +1,136 @@
 /* ============================================================
-   js/net/peer.js — GRID App
-   Capa WebRTC usando PeerJS (cargado dinámicamente desde CDN).
-   Solo se activa al entrar al modo Online.
+   js/net/peer.js — GRID App  v3
+   Multijugador via Supabase Realtime Broadcast.
+   Reemplaza PeerJS/WebRTC — API pública idéntica.
    ============================================================ */
 
-let _Peer     = null;
-let _peer     = null;
-let _conn     = null;
-let _role     = null;
-let _onMsg    = null;
-let _onOpen   = null;
-let _onDisc   = null;
-let _roomCode = null;
+import { getSupabase } from '../data/supabase.js';
 
-async function _loadPeerJS() {
-  if (_Peer) return _Peer;
-  return new Promise((resolve, reject) => {
-    const s   = document.createElement('script');
-    s.src     = 'https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js';
-    s.onload  = () => { _Peer = window.Peer; resolve(_Peer); };
-    s.onerror = () => reject(new Error('No se pudo cargar PeerJS'));
-    document.head.appendChild(s);
-  });
-}
+let _channel   = null;
+let _role      = null;
+let _roomCode  = null;
+let _connected = false;
+let _onMsg     = null;
+let _onOpen    = null;
+let _onDisc    = null;
 
 function _generateRoomCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-function onMessage(cb)      { _onMsg  = cb; }
-function onConnected(cb)    { _onOpen = cb; }
-function onDisconnected(cb) { _onDisc = cb; }
+export function onMessage(cb)      { _onMsg  = cb; }
+export function onConnected(cb)    { _onOpen = cb; }
+export function onDisconnected(cb) { _onDisc = cb; }
 
-async function host() {
-  const PeerClass = await _loadPeerJS();
+/* ── HOST: crear sala ────────────────────────────────────── */
+export async function host() {
+  const sb  = await getSupabase();
   _role     = 'host';
   _roomCode = _generateRoomCode();
 
+  _channel = sb.channel(`grid:${_roomCode}`, {
+    config: {
+      broadcast: { self: false },
+      presence:  { key: 'room' },
+    },
+  });
+
+  _channel.on('broadcast', { event: 'game' }, ({ payload }) => {
+    if (payload?.type === 'PEER_JOIN') {
+      _connected = true;
+      _onOpen?.();
+    } else {
+      _onMsg?.(payload);
+    }
+  });
+
+  _channel.on('presence', { event: 'leave' }, ({ leftPresences }) => {
+    if (leftPresences?.some(p => p.role === 'guest')) {
+      _connected = false;
+      _onDisc?.();
+    }
+  });
+
   return new Promise((resolve, reject) => {
-    _peer = new PeerClass(_roomCode, {
-      host: '0.peerjs.com', port: 443, secure: true, debug: 0,
-    });
-
-    _peer.on('open', () => resolve(_roomCode));
-    _peer.on('error', reject);
-
-    _peer.on('connection', (conn) => {
-      _conn = conn;
-      _setupConnection(conn);
+    _channel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await _channel.track({ role: 'host' });
+        resolve(_roomCode);
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        reject(new Error('No se pudo crear la sala'));
+      }
     });
   });
 }
 
-async function join(roomCode) {
-  const PeerClass = await _loadPeerJS();
+/* ── GUEST: unirse ───────────────────────────────────────── */
+export async function join(roomCode) {
+  const sb  = await getSupabase();
   _role     = 'guest';
   _roomCode = roomCode;
 
+  _channel = sb.channel(`grid:${roomCode}`, {
+    config: {
+      broadcast: { self: false },
+      presence:  { key: 'room' },
+    },
+  });
+
+  _channel.on('broadcast', { event: 'game' }, ({ payload }) => {
+    _onMsg?.(payload);
+  });
+
+  _channel.on('presence', { event: 'leave' }, ({ leftPresences }) => {
+    if (leftPresences?.some(p => p.role === 'host')) {
+      _connected = false;
+      _onDisc?.();
+    }
+  });
+
   return new Promise((resolve, reject) => {
-    _peer = new PeerClass(undefined, {
-      host: '0.peerjs.com', port: 443, secure: true, debug: 0,
+    _channel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await _channel.track({ role: 'guest' });
+        /* Notificar al HOST */
+        await _channel.send({
+          type: 'broadcast', event: 'game',
+          payload: { type: 'PEER_JOIN' },
+        });
+        _connected = true;
+        _onOpen?.();
+        resolve();
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        reject(new Error('No se pudo conectar. Verifica el código.'));
+      }
     });
-
-    _peer.on('open', () => {
-      _conn = _peer.connect(roomCode, { reliable: true, serialization: 'json' });
-      _setupConnection(_conn);
-      resolve();
-    });
-
-    _peer.on('error', reject);
   });
 }
 
-function _setupConnection(conn) {
-  conn.on('open',  () => _onOpen?.());
-  conn.on('data',  (d) => _onMsg?.(d));
-  conn.on('close', () => { _onDisc?.(); destroy(); });
-  conn.on('error', () => { _onDisc?.(); });
+/* ── Enviar ──────────────────────────────────────────────── */
+export function send(data) {
+  if (!_channel || !_connected) return;
+  _channel.send({ type: 'broadcast', event: 'game', payload: data });
 }
 
-function send(data) {
-  if (_conn?.open) _conn.send(data);
+/* ── Destruir ────────────────────────────────────────────── */
+export async function destroy() {
+  if (_channel) {
+    const sb = await getSupabase();
+    await sb.removeChannel(_channel);
+    _channel = null;
+  }
+  _role = _roomCode = null;
+  _connected = false;
+  _onMsg = _onOpen = _onDisc = null;
 }
 
-function destroy() {
-  _conn?.close();
-  _peer?.destroy();
-  _conn = _peer = _role = _onMsg = _onOpen = _onDisc = null;
-}
-
-function isConnected() { return _conn?.open === true; }
-function getRole()     { return _role; }
-function getRoomCode() { return _roomCode; }
+export function isConnected() { return _connected; }
+export function getRole()     { return _role; }
+export function getRoomCode() { return _roomCode; }
 
 export const Peer = {
   host, join, send, destroy,
   onMessage, onConnected, onDisconnected,
   isConnected, getRole, getRoomCode,
 };
-
 export default Peer;

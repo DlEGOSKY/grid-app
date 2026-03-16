@@ -8,6 +8,8 @@ import State   from '../state.js';
 import Storage from '../data/storage.js';
 import { ACHIEVEMENTS } from '../game/achievements.js';
 import { $, $q } from '../router.js';
+import { getAvatarColor, getInitials } from '../net/player-avatar.js';
+import { updateProfile as updateSupabaseProfile } from '../data/auth.js';
 
 const AVATARS = ['🟣','🔵','🟢','🟡','🔴','⚪','🟠','🟤',
                  '👾','🤖','🎮','🕹️','⚡','🔥','💎','🌟',
@@ -42,7 +44,7 @@ function _render(el) {
   const achieved = State.getState('achievements').unlocked;
 
   /* Identidad */
-  _setText(el, 'avatar',       profile.avatar);
+  _renderProfileBubble(el, profile);
   _setText(el, 'player-name',  profile.name);
   _setText(el, 'level',        String(xpInfo.level));
   _setText(el, 'level-title',  xpInfo.title);
@@ -136,6 +138,40 @@ function _renderAchievements(el, unlocked) {
   }).join('');
 }
 
+function _renderProfileBubble(el, profile) {
+  const avatarEl = $(el, 'avatar');
+  if (!avatarEl) return;
+
+  const color    = getAvatarColor(profile.name, profile.avatarColor ?? null);
+  const initials = getInitials(profile.name);
+
+  avatarEl.innerHTML = '';
+  avatarEl.style.cssText = `
+    width:72px; height:72px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    padding:3px;
+    background: conic-gradient(${color} 100%, ${color} 100%);
+    box-shadow: 0 0 18px ${color}55, 0 0 36px ${color}22;
+    flex-shrink:0;
+  `;
+
+  const inner = document.createElement('div');
+  inner.style.cssText = `
+    width:64px; height:64px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:${color}20; border:2px solid ${color};
+  `;
+
+  const span = document.createElement('span');
+  span.style.cssText = `
+    font-family:var(--font-display); font-weight:var(--weight-black);
+    font-size:1.5rem; color:${color}; letter-spacing:-0.02em;
+  `;
+  span.textContent = initials;
+  inner.appendChild(span);
+  avatarEl.appendChild(inner);
+}
+
 function _toggleEditSection(el, show) {
   let section = $q(el, '.profile__edit-section');
 
@@ -157,12 +193,59 @@ function _buildEditSection(el) {
   const nameInput = document.createElement('input');
   nameInput.type        = 'text';
   nameInput.className   = 'text-input text-selectable';
-  nameInput.maxLength   = 12;
+  nameInput.maxLength   = 20;
   nameInput.value       = profile.name;
-  nameInput.placeholder = 'Tu nombre (máx 12)';
+  nameInput.placeholder = 'Tu nombre (máx 20)';
   nameInput.setAttribute('aria-label', 'Nombre del jugador');
 
-  /* Grid de avatares */
+  /* ── Color de burbuja ── */
+  const PALETTE = [
+    '#5b5bff','#22c55e','#ec4899','#f97316',
+    '#06b6d4','#eab308','#8b5cf6','#ef4444',
+    '#10b981','#f59e0b',
+  ];
+  const colorLabel = document.createElement('div');
+  colorLabel.textContent = 'Color de burbuja';
+  colorLabel.style.cssText = `
+    font-family:var(--font-ui);font-size:0.65rem;
+    letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--text-secondary);margin-top:var(--space-4);
+    margin-bottom:var(--space-2);
+  `;
+
+  const colorGrid = document.createElement('div');
+  colorGrid.style.cssText = `
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+    margin-bottom:var(--space-4);
+  `;
+
+  let selectedColor = profile.avatarColor ?? PALETTE[0];
+
+  PALETTE.forEach(color => {
+    const swatch = document.createElement('button');
+    swatch.style.cssText = `
+      width:34px;height:34px;border-radius:50%;
+      background:${color};
+      border:2.5px solid ${color === selectedColor ? 'var(--text-primary)' : 'transparent'};
+      box-shadow:${color === selectedColor ? '0 0 0 2px rgba(255,255,255,0.25)' : 'none'};
+      cursor:pointer;transition:transform 0.15s,border-color 0.15s;
+      touch-action:manipulation;
+    `;
+    swatch.addEventListener('click', () => {
+      selectedColor = color;
+      colorGrid.querySelectorAll('button').forEach(s => {
+        s.style.borderColor = 'transparent';
+        s.style.boxShadow   = 'none';
+        s.style.transform   = 'scale(1)';
+      });
+      swatch.style.borderColor = 'var(--text-primary)';
+      swatch.style.boxShadow   = '0 0 0 2px rgba(255,255,255,0.25)';
+      swatch.style.transform   = 'scale(1.18)';
+    });
+    colorGrid.appendChild(swatch);
+  });
+
+  /* Grid de avatares emoji (legacy) */
   const avatarGrid = document.createElement('div');
   avatarGrid.className = 'avatar-picker';
 
@@ -189,13 +272,29 @@ function _buildEditSection(el) {
     const selected  = avatarGrid.querySelector('.is-selected');
     const newAvatar = selected?.textContent ?? profile.avatar;
 
-    const updated = await Storage.updateProfile({ name: newName, avatar: newAvatar });
+    const updated = await Storage.updateProfile({
+      name:        newName,
+      avatar:      newAvatar,
+      avatarColor: selectedColor,
+    });
     State.dispatch('SET_PROFILE', updated);
+
+    /* Persistir en Supabase si hay sesión */
+    const userId = State.getState('profile').id;
+    if (userId) {
+      updateSupabaseProfile(userId, {
+        username:     newName,
+        avatar_color: selectedColor,
+      }).catch(err => console.warn('[Profile] Supabase update failed:', err));
+    }
+
     _editMode = false;
     section.remove();
   });
 
   section.appendChild(nameInput);
+  section.appendChild(colorLabel);
+  section.appendChild(colorGrid);
   section.appendChild(avatarGrid);
   section.appendChild(saveBtn);
   return section;
