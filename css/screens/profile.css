@@ -1,0 +1,195 @@
+/* ============================================================
+   css/screens/profile.css — GRID App
+   Layout de la pantalla de perfil del jugador.
+   Scroll interno en la zona de logros; el resto es fijo.
+   ============================================================ */
+
+.screen--profile {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-base);
+  overflow: hidden;
+}
+
+/* ── Header con botón de volver ──────────────────────────── */
+.profile__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding:
+    var(--padding-screen-y)
+    var(--padding-screen-x)
+    var(--space-4);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.profile__header-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+}
+
+/* ── Zona de scroll: todo el contenido debajo del header ─── */
+.profile__body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-5) var(--padding-screen-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  scrollbar-width: none;
+}
+
+.profile__body::-webkit-scrollbar { display: none; }
+
+/* ── Sección de identidad: avatar + nombre + nivel ───────── */
+.profile__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.profile__identity-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.profile__name {
+  font-family: var(--font-display);
+  font-size: var(--text-mode-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile__level-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.profile__xp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Título de sección ───────────────────────────────────── */
+.profile__section-title {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Grid de estadísticas ─────────────────────────────────── */
+.profile__stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* El primer stat (partidas jugadas) ocupa el ancho completo */
+.profile__stats-grid .stat-item:first-child {
+  grid-column: span 2;
+}
+
+/* ── Lista de logros ──────────────────────────────────────── */
+.profile__achievements-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Contador de logros desbloqueados */
+.profile__achievements-count {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--accent-gold);
+  margin-left: auto;
+}
+
+/* ── Edición del perfil (nombre + avatar) ────────────────── */
+.profile__edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Grid de emojis para seleccionar avatar */
+.avatar-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-2);
+}
+
+.avatar-picker__option {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color     var(--dur-fast),
+    background-color var(--dur-fast);
+}
+
+.avatar-picker__option.is-selected {
+  border-color: var(--accent-primary);
+  background-color: color-mix(
+    in srgb, var(--accent-primary) 12%, transparent
+  );
+}
+
+/* ── Mejores puntuaciones por modo ───────────────────────── */
+.profile__best-scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.best-score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.best-score-row__mode {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+}
+
+.best-score-row__value {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.best-score-row__value.is-best {
+  color: var(--accent-gold);
+}

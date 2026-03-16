@@ -1,0 +1,246 @@
+/* ============================================================
+   css/base.css — GRID App
+   Reset moderno + estilos de base del documento.
+   Importar DESPUÉS de tokens.css, ANTES de animations.css.
+   Nunca contiene valores hardcodeados: solo consume tokens.
+   ============================================================ */
+
+/* ── RESET MODERNO ───────────────────────────────────────── */
+/* Basado en el reset de Josh Comeau, adaptado para una SPA
+   mobile-first que nunca hace scroll en el documento raíz. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Eliminar list-style solo cuando la lista tiene rol explícito
+   (accesibilidad: los screen readers necesitan el rol de lista) */
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+}
+
+/* Heredar fuentes en todos los elementos de formulario.
+   Por defecto los inputs tienen font-family del sistema. */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Botones sin estilos nativos — siempre los reseteamos aquí
+   y los estilizamos en components.css con intención. */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; /* eliminar flash azul en Android */
+  touch-action: manipulation;               /* evitar delay de 300ms en tap    */
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Imágenes y medios responsivos */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ── DOCUMENTO Y VIEWPORT ────────────────────────────────── */
+html {
+  /* Altura dinámica del viewport — esencial en móvil para
+     manejar la barra de dirección retraíble de Chrome/Safari.
+     100dvh se adapta; 100vh podría quedar cortado. */
+  height: 100%;
+  /* Suaviza el rendering de texto en pantallas HiDPI */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevenir zoom en doble tap (no afecta al pinch-zoom accesible) */
+  touch-action: pan-y;
+  /* Color del scrollbar nativo en Firefox */
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+body {
+  height: 100%;
+  /* La SPA nunca hace scroll en el body.
+     Cada pantalla gestiona su propio scroll si lo necesita. */
+  overflow: hidden;
+  overscroll-behavior: none;  /* evitar el pull-to-refresh nativo */
+
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+
+  /* Aislamiento para que los z-index locales no escapen */
+  isolation: isolate;
+
+  /* Deshabilitar la selección de texto durante el juego.
+     Se activa puntualmente donde sea necesario (inputs, perfil). */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── CONTENEDOR RAÍZ DE LA APP ───────────────────────────── */
+#app {
+  /* Ocupa exactamente el viewport, sin desbordamiento */
+  width: 100%;
+  height: 100dvh;
+  height: 100vh; /* fallback para navegadores sin dvh */
+  overflow: hidden;
+  position: relative;
+
+  /* Las pantallas se posicionan absolutas dentro de #app.
+     Este fondo base es visible durante las transiciones. */
+  background-color: var(--bg-base);
+}
+
+/* ── SCROLLBAR PERSONALIZADA (WebKit) ────────────────────── */
+/* Solo para las áreas con scroll dentro de pantallas
+   (historial de logros, leaderboard, etc.)               */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-medium);
+}
+
+/* ── FOCUS VISIBLE ───────────────────────────────────────── */
+/* Accesibilidad: foco solo visible al navegar con teclado.
+   En pantallas táctiles el :focus-visible no se activa.   */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mode-accent, var(--accent-primary));
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── TIPOGRAFÍA BASE ─────────────────────────────────────── */
+/* Solo estilos heredables. Los componentes específicos
+   definen su propia tipografía en components.css.        */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+p {
+  font-family: var(--font-ui);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Números monoespaciados en contextos de score y timer.
+   Evita el "baile" tipográfico cuando los dígitos cambian. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+}
+
+/* ── UTILIDADES DE ESTADO ────────────────────────────────── */
+/* Visibilidad accesible — oculta visualmente pero legible
+   por screen readers. Para etiquetas de icono, etc.      */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Ocultar/mostrar pantallas — el router alterna estas clases */
+.screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* La transición de entrada/salida se aplica desde el router */
+  transition: opacity var(--dur-fast) var(--ease-snap);
+}
+
+.screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── REDUCED MOTION ──────────────────────────────────────── */
+/* Respeta la preferencia del sistema O el ajuste manual
+   de la app (--reduced-motion: 1 en :root via JS).
+   Esta regla es la única excepción al "sin valores hardcodeados":
+   el valor 0.0001ms es un truco estándar para desactivar
+   animaciones sin romper el código JS que espera animationend. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.0001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.0001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clase manual para cuando el usuario lo activa desde ajustes */
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.0001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.0001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── SELECCIÓN DE TEXTO ──────────────────────────────────── */
+/* En las pocas áreas donde el texto es seleccionable */
+.text-selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+::selection {
+  background-color: var(--accent-primary);
+  color: var(--text-inverse);
+}

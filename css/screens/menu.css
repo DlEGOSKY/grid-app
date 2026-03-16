@@ -1,0 +1,173 @@
+/* ============================================================
+   css/screens/menu.css — GRID App
+   Layout de la pantalla del menú principal.
+   Depende de: tokens.css, components.css
+   ============================================================ */
+
+.screen--menu {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-base);
+  padding:
+    var(--padding-screen-y)
+    var(--padding-screen-x);
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+/* ── Header: logo + botones de utilidad ──────────────────── */
+.menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.menu__logo {
+  font-family: var(--font-display);
+  font-size: var(--text-logo);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-widest);
+  color: var(--text-primary);
+  line-height: 1;
+
+  /* Glow del acento primario — el único ornamento del logo */
+  text-shadow:
+    0 0 20px var(--glow-primary),
+    0 0 50px rgba(91, 91, 255, 0.2);
+}
+
+.menu__header-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ── Perfil compacto bajo el header ─────────────────────── */
+.menu__profile-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color var(--dur-fast);
+  touch-action: manipulation;
+}
+
+.menu__profile-bar:hover {
+  border-color: var(--border-medium);
+}
+
+.menu__profile-name {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+}
+
+.menu__profile-meta {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.menu__profile-xp-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.menu__profile-chevron {
+  color: var(--text-disabled);
+  flex-shrink: 0;
+}
+
+/* ── Título de la sección de modos ───────────────────────── */
+.menu__section-title {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* ── Grid de modos ───────────────────────────────────────── */
+/* 2 columnas en móvil. Las cards tienen height fijo para
+   que el grid nunca haga scroll aunque las fuentes sean grandes. */
+.menu__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  /* Permite scroll si los modos no caben — en pantallas muy pequeñas */
+  overflow-y: auto;
+  flex: 1;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.menu__modes::-webkit-scrollbar { display: none; }
+
+/* La card de un modo ocupa su espacio natural.
+   En el layout de 2 columnas, la última card (si es impar)
+   puede ocupar el ancho completo para evitar el hueco visual. */
+.menu__modes .mode-card:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+/* ── Barra de navegación inferior ─────────────────────────
+   Acceso a: Leaderboard, Campaña, Ajustes.
+   Se queda fija en la parte baja de la pantalla.           */
+.menu__nav {
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  background-color: var(--bg-base);
+}
+
+.menu__nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color            var(--dur-fast),
+    background-color var(--dur-fast);
+}
+
+.menu__nav-item:hover,
+.menu__nav-item.is-active {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+.menu__nav-item svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.menu__nav-item span {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}

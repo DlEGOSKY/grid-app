@@ -1,0 +1,225 @@
+/* ============================================================
+   css/screens/campaign.css — GRID App
+   Layout del mapa de campaña: 30 nodos en 4 mundos.
+   El mapa hace scroll vertical. Los nodos son absolutos
+   dentro de un canvas SVG de altura fija por mundo.
+   ============================================================ */
+
+.screen--campaign {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-base);
+  overflow: hidden;
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+.campaign__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding:
+    var(--padding-screen-y)
+    var(--padding-screen-x)
+    var(--space-4);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.campaign__header-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+}
+
+.campaign__progress-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+}
+
+.campaign__progress-label span {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  color: var(--mode-campaign-accent);
+}
+
+/* ── Área de scroll del mapa ────────────────────────────── */
+.campaign__map-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: var(--space-6) var(--padding-screen-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.campaign__map-scroll::-webkit-scrollbar { display: none; }
+
+/* ── Mundo (bloque de ~8 nodos) ─────────────────────────── */
+.campaign__world {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.campaign__world-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.campaign__world-number {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.campaign__world-name {
+  font-family: var(--font-display);
+  font-size: var(--text-mode-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+}
+
+.campaign__world-complete-badge {
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent-positive);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--accent-positive);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Path del mapa: nodos conectados con una línea ──────── */
+/* Los nodos se distribuyen en un patrón zigzag.
+   El contenedor es relativo para que el SVG de conexión sea absoluto. */
+.campaign__path {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* SVG de líneas de conexión entre nodos — detrás de los nodos */
+.campaign__path-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-base);
+}
+
+.campaign__path-line {
+  stroke: var(--border-subtle);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  fill: none;
+}
+
+.campaign__path-line.is-completed {
+  stroke: var(--mode-campaign-accent);
+  stroke-dasharray: none;
+  opacity: 0.6;
+}
+
+/* ── Fila de nodos (3 o 4 por fila según el mundo) ──────── */
+.campaign__nodes-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  position: relative;
+  z-index: var(--z-grid);
+}
+
+/* Los nodos de filas impares se desplazan para el zigzag */
+.campaign__nodes-row:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+/* ── Popup de nivel al tocar un nodo ────────────────────── */
+.campaign__level-popup {
+  position: fixed;
+  bottom: var(--space-6);
+  left: var(--padding-screen-x);
+  right: var(--padding-screen-x);
+  z-index: var(--z-modal);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition:
+    opacity   var(--dur-fast) var(--ease-snap),
+    transform var(--dur-fast) var(--ease-out-exp);
+}
+
+.campaign__level-popup.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.campaign__level-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.campaign__level-number {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--mode-campaign-accent);
+}
+
+.campaign__level-name {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+}
+
+.campaign__level-stars {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.campaign__level-star {
+  font-size: 1.2rem;
+  color: var(--border-subtle);
+}
+
+.campaign__level-star.is-earned {
+  color: var(--accent-gold);
+}
+
+.campaign__level-objective {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+}
+
+.campaign__level-popup-actions {
+  display: flex;
+  gap: var(--space-2);
+}

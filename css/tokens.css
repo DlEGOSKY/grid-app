@@ -1,0 +1,353 @@
+/* ============================================================
+   css/tokens.css — GRID App
+   Fuente única de verdad. Ningún archivo CSS del proyecto
+   usa valores hardcodeados: todo referencia estas variables.
+   Los temas cambian la clase en :root; el JS nunca toca estilos.
+   ============================================================ */
+
+/* ── TEMA: OSCURO (default) ──────────────────────────────── */
+:root,
+:root[data-theme="dark"] {
+  /* Fondos */
+  --bg-base:         #08080f;
+  --bg-surface:      #12121e;
+  --bg-elevated:     #1a1a2e;
+  --bg-overlay:      rgba(8, 8, 15, 0.88);
+
+  /* Bordes */
+  --border-subtle:   #2a2a42;
+  --border-medium:   #3a3a58;
+  --border-strong:   #5050780;
+
+  /* Texto */
+  --text-primary:    #e8e8f0;
+  --text-secondary:  #7070a0;
+  --text-disabled:   #3a3a5a;
+  --text-inverse:    #08080f;
+
+  /* Acentos base del sistema */
+  --accent-primary:  #5b5bff;
+  --accent-positive: #22c55e;
+  --accent-danger:   #ef4444;
+  --accent-gold:     #f59e0b;
+
+  /* Glow de los acentos (para box-shadow) */
+  --glow-primary:    rgba(91, 91, 255, 0.45);
+  --glow-positive:   rgba(34, 197, 94, 0.45);
+  --glow-danger:     rgba(239, 68, 68, 0.45);
+  --glow-gold:       rgba(245, 158, 11, 0.50);
+
+  /* Celda */
+  --cell-bg:         #12121e;
+  --cell-border:     #2a2a42;
+  --cell-radius:     14px;
+
+  /* Scrollbar */
+  --scrollbar-thumb: #2a2a42;
+  --scrollbar-track: transparent;
+}
+
+/* ── TEMA: CLARO ─────────────────────────────────────────── */
+:root[data-theme="light"] {
+  --bg-base:         #f4f4f8;
+  --bg-surface:      #ffffff;
+  --bg-elevated:     #eaeaf2;
+  --bg-overlay:      rgba(244, 244, 248, 0.90);
+
+  --border-subtle:   #d0d0e0;
+  --border-medium:   #b8b8d0;
+  --border-strong:   #9090b8;
+
+  --text-primary:    #111128;
+  --text-secondary:  #5050780;
+  --text-disabled:   #b0b0c8;
+  --text-inverse:    #f4f4f8;
+
+  --accent-primary:  #4040ee;
+  --accent-positive: #16a34a;
+  --accent-danger:   #dc2626;
+  --accent-gold:     #d97706;
+
+  --glow-primary:    rgba(64, 64, 238, 0.25);
+  --glow-positive:   rgba(22, 163, 74, 0.25);
+  --glow-danger:     rgba(220, 38, 38, 0.25);
+  --glow-gold:       rgba(217, 119, 6, 0.30);
+
+  --cell-bg:         #eaeaf2;
+  --cell-border:     #c8c8e0;
+  --cell-radius:     14px;
+
+  --scrollbar-thumb: #c0c0d8;
+  --scrollbar-track: transparent;
+}
+
+/* ── TEMA: AMOLED ────────────────────────────────────────── */
+:root[data-theme="amoled"] {
+  --bg-base:         #000000;
+  --bg-surface:      #0d0d0d;
+  --bg-elevated:     #141414;
+  --bg-overlay:      rgba(0, 0, 0, 0.92);
+
+  --border-subtle:   #1e1e1e;
+  --border-medium:   #2c2c2c;
+  --border-strong:   #404040;
+
+  --text-primary:    #ffffff;
+  --text-secondary:  #606060;
+  --text-disabled:   #2e2e2e;
+  --text-inverse:    #000000;
+
+  --accent-primary:  #6666ff;
+  --accent-positive: #22c55e;
+  --accent-danger:   #ff4444;
+  --accent-gold:     #fbbf24;
+
+  --glow-primary:    rgba(102, 102, 255, 0.50);
+  --glow-positive:   rgba(34, 197, 94, 0.50);
+  --glow-danger:     rgba(255, 68, 68, 0.50);
+  --glow-gold:       rgba(251, 191, 36, 0.55);
+
+  --cell-bg:         #0d0d0d;
+  --cell-border:     #1e1e1e;
+  --cell-radius:     14px;
+
+  --scrollbar-thumb: #202020;
+  --scrollbar-track: transparent;
+}
+
+/* ── TEMA: NEON ──────────────────────────────────────────── */
+:root[data-theme="neon"] {
+  --bg-base:         #040410;
+  --bg-surface:      #0a0a1e;
+  --bg-elevated:     #10102a;
+  --bg-overlay:      rgba(4, 4, 16, 0.90);
+
+  --border-subtle:   #1a1a3a;
+  --border-medium:   #252550;
+  --border-strong:   #3030680;
+
+  --text-primary:    #00ffcc;
+  --text-secondary:  #007a62;
+  --text-disabled:   #0a3028;
+  --text-inverse:    #040410;
+
+  --accent-primary:  #00ffcc;
+  --accent-positive: #00ff88;
+  --accent-danger:   #ff2266;
+  --accent-gold:     #ffdd00;
+
+  --glow-primary:    rgba(0, 255, 204, 0.55);
+  --glow-positive:   rgba(0, 255, 136, 0.50);
+  --glow-danger:     rgba(255, 34, 102, 0.55);
+  --glow-gold:       rgba(255, 221, 0, 0.55);
+
+  --cell-bg:         #0a0a1e;
+  /* En tema neon el borde de la celda toma el color del modo activo */
+  --cell-border:     var(--mode-accent, #00ffcc);
+  --cell-radius:     14px;
+
+  --scrollbar-thumb: #1a1a3a;
+  --scrollbar-track: transparent;
+}
+
+/* ── COLORES DE ACENTO POR MODO ──────────────────────────── */
+/* Se aplican vía data-mode en el contenedor del juego.
+   --mode-accent reemplaza --accent-primary durante la partida.
+   --mode-glow es su versión rgba para box-shadow.              */
+
+:root {
+  /* Clásico 2x2 — azul índigo, familiar, seguro */
+  --mode-classic2-accent: #5b5bff;
+  --mode-classic2-glow:   rgba(91, 91, 255, 0.50);
+
+  /* Clásico 3x3 — violeta medio, un paso más intenso */
+  --mode-classic3-accent: #8b5cf6;
+  --mode-classic3-glow:   rgba(139, 92, 246, 0.50);
+
+  /* Expansión — cian eléctrico, crecimiento */
+  --mode-expansion-accent: #06b6d4;
+  --mode-expansion-glow:   rgba(6, 182, 212, 0.50);
+
+  /* Caos — naranja quemado, impredecible */
+  --mode-chaos-accent: #f97316;
+  --mode-chaos-glow:   rgba(249, 115, 22, 0.50);
+
+  /* Pesadilla — rojo oscuro, tensión máxima */
+  --mode-nightmare-accent: #dc2626;
+  --mode-nightmare-glow:   rgba(220, 38, 38, 0.55);
+
+  /* Zen — verde suave, calma */
+  --mode-zen-accent: #22c55e;
+  --mode-zen-glow:   rgba(34, 197, 94, 0.45);
+
+  /* Contrarreloj — amarillo ámbar, urgencia */
+  --mode-timeattack-accent: #eab308;
+  --mode-timeattack-glow:   rgba(234, 179, 8, 0.50);
+
+  /* Melodía — rosa magenta, auditivo */
+  --mode-melody-accent: #ec4899;
+  --mode-melody-glow:   rgba(236, 72, 153, 0.50);
+
+  /* Duelo — dorado competitivo */
+  --mode-duel-accent: #f59e0b;
+  --mode-duel-glow:   rgba(245, 158, 11, 0.50);
+
+  /* Campaña — verde esmeralda profundo, aventura */
+  --mode-campaign-accent: #10b981;
+  --mode-campaign-glow:   rgba(16, 185, 129, 0.50);
+}
+
+/* Alias dinámico: el JS asigna data-mode al contenedor del juego
+   y estos valores sobreescriben --mode-accent y --mode-glow      */
+[data-mode="classic2"]  { --mode-accent: var(--mode-classic2-accent);   --mode-glow: var(--mode-classic2-glow);   }
+[data-mode="classic3"]  { --mode-accent: var(--mode-classic3-accent);   --mode-glow: var(--mode-classic3-glow);   }
+[data-mode="expansion"] { --mode-accent: var(--mode-expansion-accent);  --mode-glow: var(--mode-expansion-glow);  }
+[data-mode="chaos"]     { --mode-accent: var(--mode-chaos-accent);      --mode-glow: var(--mode-chaos-glow);      }
+[data-mode="nightmare"] { --mode-accent: var(--mode-nightmare-accent);  --mode-glow: var(--mode-nightmare-glow);  }
+[data-mode="zen"]       { --mode-accent: var(--mode-zen-accent);        --mode-glow: var(--mode-zen-glow);        }
+[data-mode="timeattack"]{ --mode-accent: var(--mode-timeattack-accent); --mode-glow: var(--mode-timeattack-glow); }
+[data-mode="melody"]    { --mode-accent: var(--mode-melody-accent);     --mode-glow: var(--mode-melody-glow);     }
+[data-mode="duel"]      { --mode-accent: var(--mode-duel-accent);       --mode-glow: var(--mode-duel-glow);       }
+[data-mode="campaign"]  { --mode-accent: var(--mode-campaign-accent);   --mode-glow: var(--mode-campaign-glow);   }
+
+/* ── TIPOGRAFÍA ──────────────────────────────────────────── */
+:root {
+  /* Familias */
+  --font-display: 'Orbitron', sans-serif;   /* Logo, scores, títulos grandes */
+  --font-ui:      'Inter', sans-serif;      /* Todo lo demás                 */
+
+  /* Escala tipográfica — mobile-first con clamp()
+     Fórmula: clamp(min, viewport-unit, max)
+     La unidad intermedia ancla el tamaño al viewport sin JS. */
+
+  /* Display / Logo principal */
+  --text-logo:      clamp(2.5rem,  8vw,  4rem);
+
+  /* Título de modo en menú */
+  --text-mode-title: clamp(1.1rem,  4vw,  1.5rem);
+
+  /* Puntuación y nivel durante el juego */
+  --text-score:     clamp(2rem,    7vw,  3.5rem);
+
+  /* Countdown 3-2-1 */
+  --text-countdown: clamp(3rem,   12vw,  6rem);
+
+  /* Títulos de sección (perfil, ajustes) */
+  --text-heading:   clamp(1rem,   3.5vw, 1.25rem);
+
+  /* UI general */
+  --text-body:      clamp(0.8rem,  3vw,  1rem);
+
+  /* Labels pequeños, metadatos */
+  --text-small:     clamp(0.7rem, 2.5vw,  0.85rem);
+
+  /* Pesos */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold: 600;
+  --weight-bold:    700;
+  --weight-black:   900;
+
+  /* Letter-spacing */
+  --tracking-tight:  -0.01em;
+  --tracking-normal:  0em;
+  --tracking-wide:    0.06em;
+  --tracking-wider:   0.12em;
+  --tracking-widest:  0.2em;
+}
+
+/* ── ESPACIADO (escala de 4px) ───────────────────────────── */
+:root {
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Alias semánticos */
+  --gap-tight:    var(--space-2);
+  --gap-normal:   var(--space-4);
+  --gap-loose:    var(--space-6);
+  --gap-section:  var(--space-8);
+
+  --padding-screen-x: clamp(var(--space-4), 5vw, var(--space-8));
+  --padding-screen-y: clamp(var(--space-4), 4vh, var(--space-6));
+}
+
+/* ── BORDER RADIUS ───────────────────────────────────────── */
+:root {
+  --radius-sm:   8px;
+  --radius-md:  12px;   /* botones primarios, máximo permitido */
+  --radius-lg:  16px;   /* cards, paneles                      */
+  --radius-xl:  20px;   /* modales, overlays                   */
+  --radius-full: 9999px; /* solo para pills de estado, con cuidado */
+
+  --radius-cell: 14px;  /* anatomía de celda — valor fijo, nunca cambia */
+}
+
+/* ── Z-INDEX ─────────────────────────────────────────────── */
+:root {
+  /* Capas del sistema, de más bajo a más alto */
+  --z-base:           0;
+  --z-grid:          10;   /* grid de juego y celdas */
+  --z-hud:           20;   /* HUD: score, vidas, timer */
+  --z-overlay:       30;   /* pausa, transiciones entre rondas */
+  --z-modal:         40;   /* modales: game-over, settings */
+  --z-toast:         50;   /* notificaciones de logro, nivel */
+  --z-splash:       100;   /* pantalla de splash, top de todo */
+}
+
+/* ── DURACIONES DE ANIMACIÓN ─────────────────────────────── */
+:root {
+  /* Micro-interacciones */
+  --dur-instant:   60ms;
+  --dur-micro:    120ms;
+
+  /* Transiciones UI */
+  --dur-fast:     200ms;
+  --dur-normal:   300ms;
+  --dur-slow:     500ms;
+
+  /* Juego */
+  --dur-flash-out: 120ms;   /* celda volviendo al estado reposo  */
+  --dur-flash-in:   60ms;   /* celda iluminándose                */
+  --dur-error:     300ms;   /* shake de error                    */
+  --dur-round-win: 600ms;   /* onda de pulso al superar ronda    */
+  --dur-celebrate: 1200ms;  /* cascada de nuevo record           */
+  --dur-levelup:   2000ms;  /* overlay de subida de nivel        */
+  --dur-achievement: 2500ms;/* notificación de logro             */
+
+  /* La velocidad de flash es configurable en ajustes.
+     El JS actualiza --flash-speed-multiplier en :root.
+     Todos los delays del engine lo usan como factor.     */
+  --flash-speed-multiplier: 1;   /* 1=normal, 0.6=fast, 1.6=slow */
+
+  /* Easings personalizados */
+  --ease-snap:    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-bounce:  cubic-bezier(0.34, 1.56, 0.64, 1.00);
+  --ease-out-exp: cubic-bezier(0.16, 1.00, 0.30, 1.00);
+  --ease-in-back: cubic-bezier(0.36, 0.00, 0.66, -0.56);
+}
+
+/* ── BREAKPOINTS (solo referencia, no hay media queries aquí) ── */
+/* Se usan en los archivos de pantalla como puntos de corte.
+   Mobile-first: los estilos base son para 360px+.
+   --bp-sm:  480px  — teléfonos grandes
+   --bp-md:  768px  — tablets
+   --bp-lg: 1024px  — tablets landscape / desktop pequeño
+   No se construye para desktop: esto es una app móvil.         */
+
+/* ── DIMENSIONES DEL GRID ────────────────────────────────── */
+:root {
+  /* El grid ocupa el máximo espacio disponible manteniendo
+     proporciones cuadradas. El JS puede ajustar --grid-size
+     si necesita celdas de tamaño exacto en cálculos de layout. */
+  --grid-gap:    clamp(6px, 1.5vw, 10px);
+  --grid-size:   min(72vw, 68vh);   /* tamaño del cuadrado total del grid */
+}

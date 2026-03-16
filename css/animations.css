@@ -1,0 +1,373 @@
+/* ============================================================
+   css/animations.css — GRID App
+   Todas las @keyframes del proyecto en un único lugar.
+   Las clases que las invocan están en components.css y
+   en los archivos de pantalla. Aquí solo se definen los
+   fotogramas: nunca se aplican directamente.
+
+   Principio: solo se animan transform, opacity y filter
+   (propiedades que el compositor maneja en su propio hilo,
+   sin re-layout ni re-paint). La única excepción es
+   background-color en el flash de celda, que se acepta
+   porque el impacto visual lo justifica y la duración
+   es inferior a 200ms.
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 1 — CELDAS DEL GRID
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Aparición de celda al montar el grid ────────────────── */
+/* Cada celda entra con un delay escalonado (60ms × índice)
+   definido en JS vía style.animationDelay en el elemento.
+   El overshoot de scale(1.06) da sensación de rebote sin
+   requerir la librería de física de animaciones.           */
+@keyframes cell-appear {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Flash de celda durante la secuencia del juego ─────── */
+/* El JS añade la clase .is-flashing con la custom property
+   --flash-color = color del modo activo.
+   La animación se divide en dos etapas: entrada rápida (25%)
+   y salida más lenta (75%), que es como el ojo percibe
+   el destello más natural.                                 */
+@keyframes cell-flash-glow {
+  0%   { opacity: 0; transform: scale(1); }
+  25%  { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ── Toque del jugador (feedback inmediato) ─────────────── */
+/* El flash blanco es más corto y más intenso que el de
+   secuencia, para comunicar "input registrado".            */
+@keyframes cell-tap {
+  0%   { transform: scale(1);    filter: brightness(1); }
+  30%  { transform: scale(1.08); filter: brightness(2.2); }
+  100% { transform: scale(1);    filter: brightness(1); }
+}
+
+/* ── Error: shake horizontal de la celda ────────────────── */
+/* Las amplitudes decrecen (6 → 4 → 2px) para simular
+   amortiguación natural. El total de la animación son 300ms. */
+@keyframes cell-error-shake {
+  0%   { transform: translateX(0); }
+  12%  { transform: translateX(-6px); }
+  25%  { transform: translateX(6px); }
+  37%  { transform: translateX(-5px); }
+  50%  { transform: translateX(5px); }
+  62%  { transform: translateX(-3px); }
+  75%  { transform: translateX(3px); }
+  87%  { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+/* ── Error: flash de color rojo en la celda ─────────────── */
+@keyframes cell-error-flash {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── Colapso del grid en game over ──────────────────────── */
+/* Todas las celdas se contraen al centro del grid.
+   El JS asigna --collapse-x y --collapse-y por celda
+   para que el movimiento sea radial (hacia el centro).    */
+@keyframes cell-collapse {
+  0%   { opacity: 1;   transform: scale(1) translate(0, 0); }
+  40%  { opacity: 1;   transform: scale(0.9) translate(
+           calc(var(--collapse-x, 0) * 0.4),
+           calc(var(--collapse-y, 0) * 0.4)
+         ); }
+  100% { opacity: 0;   transform: scale(0) translate(
+           var(--collapse-x, 0),
+           var(--collapse-y, 0)
+         ); }
+}
+
+/* ── Cascada dorada de nuevo récord ─────────────────────── */
+/* Las celdas se iluminan en oro de izquierda a derecha.
+   El JS asigna animation-delay escalonado por columna.   */
+@keyframes cell-gold-cascade {
+  0%   { filter: brightness(1)  saturate(1); }
+  30%  { filter: brightness(2.5) saturate(0) sepia(1) hue-rotate(15deg); }
+  70%  { filter: brightness(2)   saturate(0) sepia(1) hue-rotate(15deg); }
+  100% { filter: brightness(1)  saturate(1); }
+}
+
+/* ─── Pulso del borde del grid en turno del jugador ──────── */
+/* El contenedor del grid (.grid-wrapper) recibe esta clase.
+   El pulso en verde comunica "ahora es tu turno".         */
+@keyframes grid-player-pulse {
+  0%   { box-shadow: 0 0  0px 0px var(--glow-positive); }
+  50%  { box-shadow: 0 0 24px 6px var(--glow-positive); }
+  100% { box-shadow: 0 0  0px 0px var(--glow-positive); }
+}
+
+/* ── Flash rojo del grid completo en game over ──────────── */
+/* Se aplica al .grid-wrapper tres veces consecutivas.      */
+@keyframes grid-gameover-flash {
+  0%   { filter: brightness(1); }
+  30%  { filter: brightness(0.2) sepia(1) saturate(4) hue-rotate(300deg); }
+  60%  { filter: brightness(1); }
+  80%  { filter: brightness(0.2) sepia(1) saturate(4) hue-rotate(300deg); }
+  100% { filter: brightness(1); }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 2 — TRANSICIONES DE PANTALLA
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Fade estándar entre pantallas (200ms) ──────────────── */
+@keyframes screen-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes screen-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ── Slide-up para modales y overlays ────────────────────── */
+@keyframes overlay-slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes overlay-slide-down {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(24px); }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 3 — ELEMENTOS DE JUEGO EN PANTALLA
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Countdown 3-2-1-GO ──────────────────────────────────── */
+/* Cada número entra escalando desde el centro.
+   La escala llega a 1.1 antes de desvanecerse para crear
+   la sensación de que el número "revienta" hacia afuera.  */
+@keyframes countdown-pop {
+  0%   { opacity: 0;   transform: scale(0.5); }
+  30%  { opacity: 1;   transform: scale(1.1); }
+  65%  { opacity: 1;   transform: scale(1.0); }
+  100% { opacity: 0;   transform: scale(1.3); }
+}
+
+/* ── Onda de pulso SVG al completar ronda ───────────────── */
+/* El elemento SVG .pulse-ring escala desde 0 y se desvanece.
+   Simula una onda de choque desde el centro del grid.     */
+@keyframes pulse-ring-expand {
+  0%   { opacity: 0.8; transform: scale(0.2); }
+  100% { opacity: 0;   transform: scale(1.8); }
+}
+
+/* ── Indicador de combo ──────────────────────────────────── */
+@keyframes combo-bump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ── Timer urgente (último 10 segundos en timeattack) ────── */
+@keyframes timer-pulse-danger {
+  0%   { color: var(--text-primary); }
+  50%  { color: var(--accent-danger); }
+  100% { color: var(--text-primary); }
+}
+
+/* ── Puntuación al sumar puntos ──────────────────────────── */
+@keyframes score-bump {
+  0%   { transform: scale(1);    opacity: 1; }
+  25%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+
+/* ── Indicador flotante de puntos ganados (+120, etc.) ───── */
+@keyframes score-float {
+  0%   { opacity: 1;   transform: translateY(0)     scale(1); }
+  40%  { opacity: 1;   transform: translateY(-16px) scale(1.1); }
+  100% { opacity: 0;   transform: translateY(-40px) scale(0.9); }
+}
+
+/* ── Vida perdida ────────────────────────────────────────── */
+@keyframes life-lost {
+  0%   { transform: scale(1);    opacity: 1; filter: saturate(1); }
+  30%  { transform: scale(0.7);  opacity: 0.6; filter: saturate(0); }
+  100% { transform: scale(0.85); opacity: 0.3; filter: saturate(0); }
+}
+
+/* ── Barra de timer rellenándose ────────────────────────────
+   La barra .timer-bar usa width: 100% → 0% controlado por JS,
+   pero esta animación se usa para el pulso visual cuando
+   queda poco tiempo.                                       */
+@keyframes timer-bar-pulse {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 4 — CELEBRACIONES Y RECOMPENSAS
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Subida de nivel — overlay completo ─────────────────── */
+/* El overlay .levelup-overlay entra con este keyframe.
+   El glow dorado se consigue con text-shadow animado
+   en el título del nuevo nivel.                            */
+@keyframes levelup-enter {
+  0%   { opacity: 0;   transform: scale(0.85); }
+  60%  { opacity: 1;   transform: scale(1.03); }
+  100% { opacity: 1;   transform: scale(1); }
+}
+
+@keyframes levelup-glow-pulse {
+  0%   { text-shadow: 0 0  8px var(--glow-gold),
+                      0 0 20px var(--glow-gold); }
+  50%  { text-shadow: 0 0 16px var(--glow-gold),
+                      0 0 40px var(--glow-gold),
+                      0 0 60px var(--glow-gold); }
+  100% { text-shadow: 0 0  8px var(--glow-gold),
+                      0 0 20px var(--glow-gold); }
+}
+
+/* ── Logro desbloqueado — notificación superior ─────────── */
+/* La notificación entra desde arriba, permanece y sale.
+   El JS coordina las tres fases con setTimeout:
+   fase 1 → is-entering (esta animación)
+   fase 2 → is-visible   (sin animación, espera)
+   fase 3 → is-leaving   (overlay-slide-down reutilizado)  */
+@keyframes achievement-slide-down {
+  from { opacity: 0;   transform: translateY(-100%) scale(0.96); }
+  to   { opacity: 1;   transform: translateY(0)      scale(1); }
+}
+
+/* ── Icono del logro al desbloquearse ────────────────────── */
+@keyframes achievement-icon-pop {
+  0%   { transform: scale(0) rotate(-15deg); }
+  60%  { transform: scale(1.2) rotate(5deg); }
+  80%  { transform: scale(0.95) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ── Nuevo récord — banner de texto ──────────────────────── */
+@keyframes new-record-flash {
+  0%   { opacity: 0;   transform: scale(0.8) translateY(8px); }
+  30%  { opacity: 1;   transform: scale(1.05) translateY(0); }
+  70%  { opacity: 1;   transform: scale(1); }
+  100% { opacity: 1;   transform: scale(1); }
+}
+
+/* ── Barra de XP rellenándose ────────────────────────────── */
+/* La barra .xp-fill-bar cambia su --xp-pct via JS.
+   Esta animación aplica al elemento cuando gana XP:
+   un brillo que recorre la barra de izquierda a derecha. */
+@keyframes xp-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+/* ── Estrella ganada en campaña ─────────────────────────── */
+@keyframes star-earn {
+  0%   { opacity: 0;   transform: scale(0) rotate(-30deg); }
+  50%  { opacity: 1;   transform: scale(1.3) rotate(8deg); }
+  70%  { transform: scale(0.95) rotate(-3deg); }
+  100% { opacity: 1;   transform: scale(1) rotate(0deg); }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 5 — SPLASH SCREEN
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Logo GRID — aparición letra a letra ────────────────── */
+/* Cada letra del logo tiene su propio delay en el HTML.
+   scale va de 0 a 1 con un toque de overshoot.           */
+@keyframes logo-letter-enter {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.8); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* ── Pulso del glow del logo en estado estable ──────────── */
+@keyframes logo-glow-breathe {
+  0%   { text-shadow: 0 0 20px var(--glow-primary),
+                      0 0 40px var(--glow-primary); }
+  50%  { text-shadow: 0 0 30px var(--glow-primary),
+                      0 0 70px var(--glow-primary),
+                      0 0 100px rgba(91, 91, 255, 0.2); }
+  100% { text-shadow: 0 0 20px var(--glow-primary),
+                      0 0 40px var(--glow-primary); }
+}
+
+/* ── Salida del splash ───────────────────────────────────── */
+@keyframes splash-exit {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 6 — MENÚ PRINCIPAL
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Cards de modo entrando al montar el menú ───────────── */
+/* Staggered: el JS asigna animation-delay: Nms por índice. */
+@keyframes mode-card-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Idle del acento de celda en el menú (decorativo) ───── */
+@keyframes menu-cell-idle {
+  0%   { opacity: 0.15; }
+  50%  { opacity: 0.35; }
+  100% { opacity: 0.15; }
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   SECCIÓN 7 — UTILIDADES GENERALES
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Spinner de carga ────────────────────────────────────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Parpadeo suave (estado de espera) ───────────────────── */
+@keyframes blink-soft {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+/* ── Shake genérico (para modales de error, etc.) ─────────── */
+@keyframes shake-horizontal {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-8px); }
+  40%  { transform: translateX(8px); }
+  60%  { transform: translateX(-5px); }
+  80%  { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+/* ── Fade-in simple ──────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Scale-in simple ─────────────────────────────────────── */
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}

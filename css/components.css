@@ -1,0 +1,1332 @@
+/* ============================================================
+   css/components.css — GRID App
+   Componentes reutilizables del sistema de diseño.
+   Depende de: tokens.css, animations.css
+   No contiene layout de pantalla: eso va en css/screens/.
+   Orden: de más bajo nivel (celda) a más alto (notificaciones).
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   1. CELDA — el elemento más crítico del juego
+   ══════════════════════════════════════════════════════════ */
+
+.cell {
+  /* Geometría */
+  position: relative;
+  border-radius: var(--radius-cell);
+  aspect-ratio: 1 / 1;
+
+  /* Estado de reposo */
+  background-color: var(--cell-bg);
+  border: 1.5px solid var(--cell-border);
+
+  /* Transición de salida (celda apagándose): más lenta que la entrada.
+     El ojo percibe el apagado como "natural" si dura el doble. */
+  transition:
+    background-color var(--dur-flash-out) var(--ease-snap),
+    box-shadow       var(--dur-flash-out) var(--ease-snap),
+    transform        var(--dur-flash-out) var(--ease-snap),
+    border-color     var(--dur-flash-out) var(--ease-snap);
+
+  /* Interacción táctil */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+
+  /* Aislamiento de contexto de apilamiento para el ::after */
+  isolation: isolate;
+
+  /* El brillo interior se genera con un pseudo-elemento,
+     así la transición del glow no afecta al contenido. */
+  overflow: hidden;
+}
+
+/* Capa de glow interior — separada del fondo para poder
+   animar opacity sin afectar a background-color.        */
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--dur-flash-out) var(--ease-snap);
+  pointer-events: none;
+  /* El background se define inline desde JS con el color del modo */
+  background: radial-gradient(
+    circle at center,
+    var(--flash-color, var(--mode-accent, var(--accent-primary))) 0%,
+    transparent 70%
+  );
+}
+
+/* ── Estado: iluminada por la secuencia ─────────────────── */
+.cell.is-flashing {
+  background-color: var(--flash-color, var(--mode-accent, var(--accent-primary)));
+  border-color: var(--flash-color, var(--mode-accent, var(--accent-primary)));
+
+  box-shadow:
+    0 0 20px 4px var(--flash-glow, var(--mode-glow, var(--glow-primary))),
+    inset 0 0 12px rgba(255, 255, 255, 0.12);
+
+  transform: scale(1.04);
+
+  /* Transición de entrada: rápida — la salida usa la del :root */
+  transition:
+    background-color var(--dur-flash-in) var(--ease-snap),
+    box-shadow       var(--dur-flash-in) var(--ease-snap),
+    transform        var(--dur-flash-in) var(--ease-snap),
+    border-color     var(--dur-flash-in) var(--ease-snap);
+}
+
+.cell.is-flashing::after {
+  opacity: 0.35;
+  transition: opacity var(--dur-flash-in) var(--ease-snap);
+}
+
+/* ── Estado: tocada por el jugador ──────────────────────── */
+.cell.is-tapped {
+  animation: cell-tap var(--dur-micro) var(--ease-bounce) forwards;
+}
+
+/* ── Estado: error ───────────────────────────────────────── */
+.cell.is-error {
+  background-color: var(--accent-danger);
+  border-color: var(--accent-danger);
+  box-shadow:
+    0 0 20px 4px var(--glow-danger),
+    inset 0 0 12px rgba(255, 255, 255, 0.08);
+  animation:
+    cell-error-shake var(--dur-error) var(--ease-snap) forwards,
+    cell-error-flash  var(--dur-error) var(--ease-snap) forwards;
+}
+
+/* ── Estado: aparecer al montar el grid ─────────────────── */
+/* El JS asigna --cell-enter-delay por celda */
+.cell.is-entering {
+  animation: cell-appear 400ms var(--ease-bounce) both;
+  animation-delay: var(--cell-enter-delay, 0ms);
+}
+
+/* ── Estado: colapso en game over ───────────────────────── */
+.cell.is-collapsing {
+  animation: cell-collapse 500ms var(--ease-in-back) both;
+  animation-delay: var(--cell-collapse-delay, 0ms);
+}
+
+/* ── Estado: cascada de récord ───────────────────────────── */
+.cell.is-gold-cascade {
+  animation: cell-gold-cascade 600ms var(--ease-snap) both;
+  animation-delay: var(--cell-cascade-delay, 0ms);
+}
+
+/* ── Estado: deshabilitada (modo duelo, turno del rival) ─── */
+.cell.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* ── Número de celda (modo melodía, accesibilidad) ──────── */
+.cell__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+  pointer-events: none;
+}
+
+.cell.show-label .cell__label {
+  opacity: 1;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   2. BOTONES
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Botón primario ──────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-tight);
+
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+
+  transition:
+    transform   var(--dur-instant) var(--ease-snap),
+    filter      var(--dur-instant) var(--ease-snap),
+    opacity     var(--dur-fast)    var(--ease-snap);
+
+  /* Sin sombra decorativa: el diseño vive en el color */
+}
+
+.btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.88);
+}
+
+/* Primario: fondo con el acento del modo activo */
+.btn--primary {
+  background-color: var(--mode-accent, var(--accent-primary));
+  color: var(--bg-base);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.1);
+}
+
+/* Primario peligro */
+.btn--danger {
+  background-color: var(--accent-danger);
+  color: #ffffff;
+}
+
+/* Primario positivo */
+.btn--positive {
+  background-color: var(--accent-positive);
+  color: var(--bg-base);
+}
+
+/* ── Botón secundario — fantasma ─────────────────────────── */
+.btn--secondary {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-subtle);
+}
+
+.btn--secondary:hover {
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+}
+
+/* ── Botón icono ─────────────────────────────────────────── */
+.btn--icon {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  line-height: 1;
+}
+
+.btn--icon:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+/* ── Tamaños ─────────────────────────────────────────────── */
+.btn--sm {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.7rem;
+  letter-spacing: var(--tracking-wide);
+}
+
+.btn--lg {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-wider);
+}
+
+/* ── Estado deshabilitado ────────────────────────────────── */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.35;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   3. CARDS Y PANELES
+   ══════════════════════════════════════════════════════════ */
+
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  /* Sin box-shadow: la diferencia de background es suficiente */
+}
+
+.card--elevated {
+  background-color: var(--bg-elevated);
+}
+
+/* Card de modo en el menú principal */
+.mode-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+
+  transition:
+    transform     var(--dur-fast)    var(--ease-snap),
+    border-color  var(--dur-fast)    var(--ease-snap),
+    background-color var(--dur-fast) var(--ease-snap);
+}
+
+.mode-card:active {
+  transform: scale(0.97);
+}
+
+.mode-card:hover,
+.mode-card:focus-visible {
+  border-color: var(--mode-accent, var(--accent-primary));
+  background-color: var(--bg-elevated);
+}
+
+/* Línea de acento del modo en el borde izquierdo */
+.mode-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-3);
+  bottom: var(--space-3);
+  width: 3px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background-color: var(--mode-card-accent, var(--border-subtle));
+  transition: background-color var(--dur-fast);
+}
+
+.mode-card:hover::before,
+.mode-card:focus-visible::before {
+  background-color: var(--mode-accent, var(--accent-primary));
+}
+
+/* Animación de entrada al montar el menú */
+.mode-card.is-entering {
+  animation: mode-card-enter var(--dur-normal) var(--ease-out-exp) both;
+  animation-delay: var(--card-enter-delay, 0ms);
+}
+
+.mode-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-mode-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: var(--space-1);
+}
+
+.mode-card__desc {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   4. INDICADOR DE DIFICULTAD (5 barras)
+   ══════════════════════════════════════════════════════════ */
+
+/* 5 barras verticales de alturas crecientes (no estrellas).
+   El atributo data-level="N" activa las N primeras barras.  */
+.difficulty {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.difficulty__bar {
+  width: 5px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--border-subtle);
+  transition: background-color var(--dur-fast);
+}
+
+/* Alturas crecientes: la barra 1 es la más baja */
+.difficulty__bar:nth-child(1) { height: 8px;  }
+.difficulty__bar:nth-child(2) { height: 12px; }
+.difficulty__bar:nth-child(3) { height: 16px; }
+.difficulty__bar:nth-child(4) { height: 20px; }
+.difficulty__bar:nth-child(5) { height: 24px; }
+
+/* Barras activas en el color del modo */
+.difficulty[data-level="1"] .difficulty__bar:nth-child(1),
+.difficulty[data-level="2"] .difficulty__bar:nth-child(-n+2),
+.difficulty[data-level="3"] .difficulty__bar:nth-child(-n+3),
+.difficulty[data-level="4"] .difficulty__bar:nth-child(-n+4),
+.difficulty[data-level="5"] .difficulty__bar:nth-child(-n+5) {
+  background-color: var(--mode-card-accent, var(--accent-primary));
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   5. BARRA DE XP
+   ══════════════════════════════════════════════════════════ */
+
+.xp-bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.xp-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--accent-gold);
+  /* El ancho se actualiza con JS: element.style.width = pct + '%' */
+  transition: width 600ms var(--ease-out-exp);
+  transform-origin: left center;
+}
+
+/* Efecto shimmer al ganar XP — clase temporal añadida por JS */
+.xp-bar__fill.is-gaining {
+  background: linear-gradient(
+    90deg,
+    var(--accent-gold) 0%,
+    #fff5c0 40%,
+    var(--accent-gold) 60%,
+    var(--accent-gold) 100%
+  );
+  background-size: 200% 100%;
+  animation: xp-shimmer 800ms var(--ease-snap) forwards;
+}
+
+/* Etiqueta encima de la barra */
+.xp-bar__label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   6. HUD DEL JUEGO (score, vidas, timer)
+   ══════════════════════════════════════════════════════════ */
+
+/* Número de puntuación principal */
+.score-display {
+  font-family: var(--font-display);
+  font-size: var(--text-score);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.score-display.is-bumping {
+  animation: score-bump var(--dur-fast) var(--ease-bounce);
+}
+
+/* Indicador flotante de puntos ganados */
+.score-float {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  color: var(--mode-accent, var(--accent-primary));
+  animation: score-float 800ms var(--ease-out-exp) forwards;
+  white-space: nowrap;
+}
+
+/* ── Indicador de vidas ───────────────────────────────────── */
+.lives {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.lives__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--mode-accent, var(--accent-primary));
+  transition: background-color var(--dur-fast), transform var(--dur-fast);
+}
+
+.lives__dot.is-lost {
+  background-color: var(--border-subtle);
+  transform: scale(0.85);
+  animation: life-lost var(--dur-normal) var(--ease-snap) forwards;
+}
+
+/* ── Timer / Countdown ───────────────────────────────────── */
+.timer-display {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-fast);
+}
+
+.timer-display.is-urgent {
+  color: var(--accent-danger);
+  animation: timer-pulse-danger 500ms ease-in-out infinite;
+}
+
+/* Barra de progreso del timer (contrarreloj) */
+.timer-bar {
+  width: 100%;
+  height: 3px;
+  background-color: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-bar__fill {
+  height: 100%;
+  background-color: var(--mode-accent, var(--accent-primary));
+  border-radius: inherit;
+  transform-origin: left center;
+  /* El ancho se actualiza cada frame con JS (requestAnimationFrame) */
+  transition: background-color var(--dur-fast);
+}
+
+.timer-bar__fill.is-urgent {
+  background-color: var(--accent-danger);
+  animation: timer-bar-pulse 500ms ease-in-out infinite;
+}
+
+/* Nivel actual de ronda */
+.round-indicator {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.round-indicator__number {
+  font-family: var(--font-display);
+  font-size: var(--text-score);
+  font-weight: var(--weight-black);
+  color: var(--mode-accent, var(--accent-primary));
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.round-indicator__label {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+/* Combo */
+.combo-display {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  color: var(--accent-gold);
+  letter-spacing: var(--tracking-wide);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.combo-display.is-active {
+  opacity: 1;
+}
+
+.combo-display.is-bumping {
+  animation: combo-bump var(--dur-fast) var(--ease-bounce);
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   7. COUNTDOWN 3-2-1-GO
+   ══════════════════════════════════════════════════════════ */
+
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  /* Fondo semitransparente para no distraer del grid */
+  background-color: var(--bg-overlay);
+}
+
+.countdown-number {
+  font-family: var(--font-display);
+  font-size: var(--text-countdown);
+  font-weight: var(--weight-black);
+  color: var(--mode-accent, var(--accent-primary));
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+
+  text-shadow:
+    0 0 20px var(--mode-glow, var(--glow-primary)),
+    0 0 60px var(--mode-glow, var(--glow-primary));
+
+  animation: countdown-pop 400ms var(--ease-bounce) forwards;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   8. OVERLAYS Y MODALES
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Overlay base ────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background-color: var(--bg-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--padding-screen-x);
+
+  /* Oculto por defecto */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-snap);
+}
+
+.overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Modal contenido ─────────────────────────────────────── */
+.modal {
+  width: 100%;
+  max-width: 360px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  animation: overlay-slide-up var(--dur-normal) var(--ease-out-exp) both;
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.modal__subtitle {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Overlay de subida de nivel ──────────────────────────── */
+.levelup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  background-color: var(--bg-overlay);
+  pointer-events: none;
+  animation: levelup-enter var(--dur-normal) var(--ease-out-exp) both;
+}
+
+.levelup-overlay__label {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--text-secondary);
+}
+
+.levelup-overlay__level {
+  font-family: var(--font-display);
+  font-size: var(--text-logo);
+  font-weight: var(--weight-black);
+  color: var(--accent-gold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  animation: levelup-glow-pulse 1200ms ease-in-out infinite;
+}
+
+.levelup-overlay__title {
+  font-family: var(--font-display);
+  font-size: var(--text-mode-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wider);
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   9. NOTIFICACIÓN DE LOGRO (toast superior)
+   ══════════════════════════════════════════════════════════ */
+
+.achievement-toast {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-5);
+  max-width: calc(100vw - var(--space-8));
+
+  opacity: 0;
+  pointer-events: none;
+}
+
+.achievement-toast.is-entering {
+  opacity: 1;
+  pointer-events: auto;
+  animation: achievement-slide-down var(--dur-normal) var(--ease-out-exp) both;
+}
+
+.achievement-toast.is-leaving {
+  animation: overlay-slide-down var(--dur-fast) var(--ease-snap) both;
+}
+
+.achievement-toast__icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  animation: achievement-icon-pop 500ms var(--ease-bounce) both;
+}
+
+.achievement-toast__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.achievement-toast__label {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  color: var(--accent-gold);
+}
+
+.achievement-toast__name {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   10. BANNER DE NUEVO RÉCORD
+   ══════════════════════════════════════════════════════════ */
+
+.new-record-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--accent-gold);
+  border-radius: var(--radius-md);
+  animation: new-record-flash 600ms var(--ease-out-exp) both;
+}
+
+.new-record-banner__text {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wider);
+  color: var(--accent-gold);
+  text-transform: uppercase;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   11. ONDA DE PULSO (ronda completada)
+   ══════════════════════════════════════════════════════════ */
+
+/* Se renderiza como un SVG absoluto encima del grid.
+   El radio es el del grid completo × 1.8 para cubrir todo. */
+.pulse-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-grid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulse-ring__circle {
+  position: absolute;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--mode-accent, var(--accent-primary));
+  animation: pulse-ring-expand var(--dur-round-win) var(--ease-out-exp) forwards;
+  /* Tamaño inicial pequeño, la animación lo escala */
+  width: 80px;
+  height: 80px;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   12. CONTROLES DE AJUSTES
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Slider de volumen ────────────────────────────────────── */
+.slider-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.slider-control__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-control__label {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+}
+
+.slider-control__value {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--mode-accent, var(--accent-primary));
+  font-variant-numeric: tabular-nums;
+  min-width: 2.5ch;
+  text-align: right;
+}
+
+/* Slider nativo reseteado y re-estilizado */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--mode-accent, var(--accent-primary));
+  cursor: pointer;
+  transition: transform var(--dur-instant);
+  box-shadow: 0 0 8px var(--mode-glow, var(--glow-primary));
+}
+
+input[type="range"].slider::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+}
+
+input[type="range"].slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--mode-accent, var(--accent-primary));
+  border: none;
+  cursor: pointer;
+}
+
+/* ── Toggle on/off ────────────────────────────────────────── */
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  gap: var(--space-3);
+  touch-action: manipulation;
+}
+
+.toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle__track {
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-elevated);
+  border: 1.5px solid var(--border-subtle);
+  transition:
+    background-color var(--dur-fast),
+    border-color     var(--dur-fast);
+  flex-shrink: 0;
+}
+
+.toggle__thumb {
+  position: absolute;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background-color: var(--text-disabled);
+  transition:
+    transform       var(--dur-fast) var(--ease-bounce),
+    background-color var(--dur-fast);
+}
+
+.toggle__input:checked ~ .toggle__track {
+  background-color: var(--mode-accent, var(--accent-primary));
+  border-color: var(--mode-accent, var(--accent-primary));
+}
+
+.toggle__input:checked ~ .toggle__track .toggle__thumb {
+  transform: translateX(20px);
+  background-color: var(--bg-base);
+}
+
+/* ── Selector de opción (instrumento, tema, velocidad) ────── */
+.option-selector {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.option-selector__item {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color     var(--dur-fast),
+    color            var(--dur-fast),
+    background-color var(--dur-fast);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.option-selector__item.is-selected {
+  border-color: var(--mode-accent, var(--accent-primary));
+  color: var(--mode-accent, var(--accent-primary));
+  background-color: color-mix(
+    in srgb,
+    var(--mode-accent, var(--accent-primary)) 10%,
+    transparent
+  );
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   13. PERFIL — AVATAR Y NIVEL
+   ══════════════════════════════════════════════════════════ */
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-subtle);
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.level-badge__number {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--accent-gold);
+}
+
+.level-badge__label {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+}
+
+/* Stat individual en el grid de estadísticas */
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.stat-item__value {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stat-item__label {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+}
+
+/* Item de logro en la lista */
+.achievement-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--dur-fast);
+}
+
+.achievement-item.is-unlocked {
+  border-color: color-mix(in srgb, var(--accent-gold) 30%, transparent);
+}
+
+.achievement-item__icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  flex-shrink: 0;
+}
+
+.achievement-item.is-unlocked .achievement-item__icon {
+  background-color: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+}
+
+.achievement-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievement-item__name {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.achievement-item.is-locked .achievement-item__name {
+  color: var(--text-disabled);
+}
+
+.achievement-item__desc {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   14. LEADERBOARD
+   ══════════════════════════════════════════════════════════ */
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Top 3 con color especial */
+.leaderboard-row[data-rank="1"] { border-color: var(--accent-gold); }
+.leaderboard-row[data-rank="2"] { border-color: #94a3b8; }
+.leaderboard-row[data-rank="3"] { border-color: #b87333; }
+
+.leaderboard-row__rank {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--text-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-row[data-rank="1"] .leaderboard-row__rank { color: var(--accent-gold); }
+.leaderboard-row[data-rank="2"] .leaderboard-row__rank { color: #94a3b8; }
+.leaderboard-row[data-rank="3"] .leaderboard-row__rank { color: #b87333; }
+
+.leaderboard-row__name {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-row__score {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--mode-accent, var(--accent-primary));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabs de modo */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tabs__item {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition:
+    color        var(--dur-fast),
+    border-color var(--dur-fast),
+    background   var(--dur-fast);
+  touch-action: manipulation;
+}
+
+.tabs__item.is-active {
+  color: var(--mode-accent, var(--accent-primary));
+  border-color: var(--mode-accent, var(--accent-primary));
+  background-color: color-mix(
+    in srgb,
+    var(--mode-accent, var(--accent-primary)) 8%,
+    transparent
+  );
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   15. NODO DE CAMPAÑA (en el mapa)
+   ══════════════════════════════════════════════════════════ */
+
+.campaign-node {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-bounce);
+}
+
+.campaign-node:active {
+  transform: scale(0.92);
+}
+
+.campaign-node--locked {
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-subtle);
+  cursor: default;
+}
+
+.campaign-node--available {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--mode-accent, var(--accent-primary));
+  box-shadow: 0 0 12px var(--mode-glow, var(--glow-primary));
+  animation: blink-soft 2s ease-in-out infinite;
+}
+
+.campaign-node--completed {
+  background-color: color-mix(
+    in srgb, var(--mode-campaign-accent) 20%, transparent
+  );
+  border: 2px solid var(--mode-campaign-accent);
+}
+
+.campaign-node__number {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+/* Estrellas debajo del nodo */
+.campaign-node__stars {
+  position: absolute;
+  bottom: -16px;
+  display: flex;
+  gap: 2px;
+}
+
+.campaign-node__star {
+  font-size: 0.6rem;
+  color: var(--border-subtle);
+}
+
+.campaign-node__star.is-earned {
+  color: var(--accent-gold);
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   16. INPUT DE TEXTO (nombre del jugador)
+   ══════════════════════════════════════════════════════════ */
+
+.text-input {
+  width: 100%;
+  background-color: var(--bg-elevated);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-primary);
+  text-align: center;
+  outline: none;
+  transition: border-color var(--dur-fast);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.text-input::placeholder {
+  color: var(--text-disabled);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-normal);
+}
+
+.text-input:focus {
+  border-color: var(--mode-accent, var(--accent-primary));
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,
+    var(--mode-accent, var(--accent-primary)) 20%,
+    transparent
+  );
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   17. SEPARADOR
+   ══════════════════════════════════════════════════════════ */
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.divider--vertical {
+  width: 1px;
+  height: 100%;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   18. SPINNER DE CARGA
+   ══════════════════════════════════════════════════════════ */
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--mode-accent, var(--accent-primary));
+  border-radius: var(--radius-full);
+  animation: spin 700ms linear infinite;
+}

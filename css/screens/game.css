@@ -1,0 +1,213 @@
+/* ============================================================
+   css/screens/game.css — GRID App
+   Layout de la pantalla de juego activo.
+   Tres zonas verticales fijas: header (HUD), área del grid,
+   footer (acciones contextuales).
+   ============================================================ */
+
+.screen--game {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-base);
+  padding:
+    var(--padding-screen-y)
+    var(--padding-screen-x);
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+/* ── Header — HUD: modo, score, vidas, timer ─────────────── */
+.game__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.game__mode-label {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--mode-accent, var(--accent-primary));
+}
+
+.game__header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.game__header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* ── Área del grid — ocupa el espacio central restante ───── */
+.game__grid-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;   /* necesario para el pulse-ring y overlays */
+  min-height: 0;        /* permite que flex-child se encoja */
+}
+
+/* Wrapper del grid: establece el tamaño cuadrado máximo */
+.grid-wrapper {
+  position: relative;
+  width: var(--grid-size);
+  height: var(--grid-size);
+  border-radius: var(--radius-lg);
+  transition: box-shadow var(--dur-fast);
+}
+
+/* El grid en sí: CSS Grid con N columnas según el modo */
+.grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  /* --grid-cols se actualiza por JS al cambiar modo/tamaño */
+  grid-template-columns: repeat(var(--grid-cols, 3), 1fr);
+  grid-template-rows:    repeat(var(--grid-cols, 3), 1fr);
+  gap: var(--grid-gap);
+}
+
+/* Turno del jugador: el borde del grid pulsa en verde */
+.grid-wrapper.is-player-turn {
+  animation: grid-player-pulse 600ms var(--ease-snap) infinite;
+}
+
+/* Game over: flash rojo del grid */
+.grid-wrapper.is-game-over {
+  animation: grid-gameover-flash 800ms var(--ease-snap) forwards;
+}
+
+/* ── Estado de la secuencia — mensaje de fase ─────────────── */
+.game__phase-label {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  text-align: center;
+  height: 1.2em;   /* reserva espacio para evitar re-layout */
+  transition: color var(--dur-fast), opacity var(--dur-fast);
+}
+
+.game__phase-label[data-phase="watch"] {
+  color: var(--text-secondary);
+}
+
+.game__phase-label[data-phase="input"] {
+  color: var(--accent-positive);
+}
+
+.game__phase-label[data-phase="wait"] {
+  color: var(--text-disabled);
+}
+
+/* ── Footer — pausa y acciones contextuales ──────────────── */
+.game__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.game__footer-left,
+.game__footer-right {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ── Modificadores activos (modo Caos) ───────────────────── */
+.game__modifiers {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.modifier-badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  color: var(--mode-chaos-accent);
+  letter-spacing: var(--tracking-wide);
+  animation: fade-in var(--dur-fast) both;
+}
+
+/* ── Layout específico: Contrarreloj ─────────────────────── */
+/* El timer-bar ocupa todo el ancho bajo el HUD */
+.screen--game[data-mode="timeattack"] .game__header {
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.screen--game[data-mode="timeattack"] .game__header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ── Layout específico: Duelo ────────────────────────────── */
+.game__duel-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+}
+
+.game__duel-label {
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+}
+
+.game__duel-label.is-active {
+  color: var(--mode-accent, var(--accent-primary));
+}
+
+/* ── Layout específico: Melodía — solo audio ─────────────── */
+/* Cuando el grid está oculto (submodo solo-audio),
+   el área del grid muestra el indicador de audio.            */
+.game__audio-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: var(--grid-size);
+  height: var(--grid-size);
+  justify-content: center;
+}
+
+.audio-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 48px;
+}
+
+.audio-bars__bar {
+  width: 8px;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--mode-melody-accent);
+  transform-origin: bottom;
+  animation: blink-soft 600ms ease-in-out infinite;
+}
+
+.audio-bars__bar:nth-child(1) { height: 60%; animation-delay:  0ms; }
+.audio-bars__bar:nth-child(2) { height: 100%; animation-delay: 100ms; }
+.audio-bars__bar:nth-child(3) { height: 75%; animation-delay: 200ms; }
+.audio-bars__bar:nth-child(4) { height: 45%; animation-delay: 300ms; }
+.audio-bars__bar:nth-child(5) { height: 85%; animation-delay: 400ms; }
