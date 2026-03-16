@@ -1,88 +1,193 @@
 /* ============================================================
-   css/screens/menu.css — GRID App
-   Layout de la pantalla del menú principal.
-   Depende de: tokens.css, components.css
+   css/screens/menu.css — GRID App  v4  "The Terminal"
+   Concepto: terminal de juego retro-futurista de alta gama.
+   Tipografía es el héroe. Sin cards. Sin cajas decorativas.
+   El color vive en los acentos, no en los fondos.
    ============================================================ */
 
 .screen--menu {
   display: flex;
   flex-direction: column;
   background-color: var(--bg-base);
-  padding:
-    var(--padding-screen-y)
-    var(--padding-screen-x);
-  gap: var(--space-4);
   overflow: hidden;
+  height: 100%;
+  position: relative;
 }
 
-/* ── Header: logo + botones de utilidad ──────────────────── */
+/* ── Textura de fondo: líneas de scanline ultra-sutiles ──── */
+/* Evoca pantallas CRT sin ser kitsch */
+.screen--menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.012) 2px,
+    rgba(255,255,255,0.012) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Gradiente de vignette en los bordes */
+.screen--menu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 90% at 50% 50%,
+    transparent 60%,
+    rgba(0,0,0,0.35) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.screen--menu > * { position: relative; z-index: 1; }
+
+/* ════════════════════════════════════════════════════════════
+   HEADER — Logo + acciones
+   ════════════════════════════════════════════════════════════ */
 .menu__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  padding: var(--space-5) var(--padding-screen-x) 0;
   flex-shrink: 0;
+}
+
+/* Logo — ocupa toda la atención que merece */
+.menu__logo-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .menu__logo {
   font-family: var(--font-display);
-  font-size: var(--text-logo);
+  font-size: clamp(3rem, 11vw, 5.5rem);
   font-weight: var(--weight-black);
-  letter-spacing: var(--tracking-widest);
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1;
-
-  /* Glow del acento primario — el único ornamento del logo */
+  line-height: 0.88;
+  /* Glow con dos capas: cercano nítido + lejano difuso */
   text-shadow:
+    0 0 1px rgba(255,255,255,0.3),
     0 0 20px var(--glow-primary),
-    0 0 50px rgba(91, 91, 255, 0.2);
+    0 0 60px rgba(91,91,255,0.12);
+}
+
+/* Subtítulo bajo el logo: tagline en caps pequeñas */
+.menu__tagline {
+  font-family: var(--font-ui);
+  font-size: clamp(0.55rem, 1.6vw, 0.65rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding-left: 2px;
 }
 
 .menu__header-actions {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  padding-top: var(--space-1);
 }
 
-/* ── Perfil compacto bajo el header ─────────────────────── */
+/* ════════════════════════════════════════════════════════════
+   BARRA DE PERFIL — minimalista, tipo status bar
+   ════════════════════════════════════════════════════════════ */
 .menu__profile-bar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--padding-screen-x);
+  margin-top: var(--space-3);
   flex-shrink: 0;
   cursor: pointer;
-  transition: border-color var(--dur-fast);
   touch-action: manipulation;
+  border: none;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  /* Línea separadora superior muy sutil */
+  border-top: 1px solid var(--border-subtle);
+  transition: background-color var(--dur-fast);
 }
 
 .menu__profile-bar:hover {
-  border-color: var(--border-medium);
+  background-color: rgba(255,255,255,0.02);
+}
+
+/* Indicador de nivel — cuadrado pequeño con número */
+.menu__level-pip {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu__level-pip-num {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: var(--weight-black);
+  color: var(--accent-gold);
+  line-height: 1;
+}
+
+.menu__profile-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .menu__profile-name {
   font-family: var(--font-display);
-  font-size: var(--text-small);
+  font-size: clamp(0.7rem, 2vw, 0.82rem);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.05em;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
 }
 
-.menu__profile-meta {
-  font-family: var(--font-ui);
-  font-size: 0.65rem;
-  color: var(--text-secondary);
+.menu__profile-sub {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
+  margin-top: 2px;
 }
 
-.menu__profile-xp-wrap {
+.menu__profile-title {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Mini barra de XP inline */
+.menu__xp-inline {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--bg-elevated);
+  overflow: hidden;
+  max-width: 60px;
+}
+
+.menu__xp-inline-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--accent-gold);
+  transition: width 600ms var(--ease-out-exp);
 }
 
 .menu__profile-chevron {
@@ -90,56 +195,266 @@
   flex-shrink: 0;
 }
 
-/* ── Título de la sección de modos ───────────────────────── */
-.menu__section-title {
-  font-family: var(--font-ui);
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-widest);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
+/* ════════════════════════════════════════════════════════════
+   LISTA DE MODOS — tipografía como héroe visual
+   ════════════════════════════════════════════════════════════ */
 
-/* ── Grid de modos ───────────────────────────────────────── */
-/* 2 columnas en móvil. Las cards tienen height fijo para
-   que el grid nunca haga scroll aunque las fuentes sean grandes. */
+/* Contenedor con scroll, ocupa todo el espacio restante */
 .menu__modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  /* Permite scroll si los modos no caben — en pantallas muy pequeñas */
-  overflow-y: auto;
   flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  padding: var(--space-2) 0 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .menu__modes::-webkit-scrollbar { display: none; }
 
-/* La card de un modo ocupa su espacio natural.
-   En el layout de 2 columnas, la última card (si es impar)
-   puede ocupar el ancho completo para evitar el hueco visual. */
-.menu__modes .mode-card:last-child:nth-child(odd) {
-  grid-column: span 2;
+/* Separador antes de los modos */
+.menu__modes-header {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--padding-screen-x) var(--space-2);
+  flex-shrink: 0;
 }
 
-/* ── Barra de navegación inferior ─────────────────────────
-   Acceso a: Leaderboard, Campaña, Ajustes.
-   Se queda fija en la parte baja de la pantalla.           */
+.menu__modes-header-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-subtle), transparent);
+}
+
+.menu__modes-header-label {
+  font-family: var(--font-ui);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding-left: var(--space-3);
+}
+
+/* ── Fila de modo — el diseño definitivo ─────────────────────
+   Layout: padding-left generoso → [mark] [content] → padding-right
+
+   No hay bordes ni fondos en reposo.
+   El color vive SOLO en el hover/active.
+   La identidad viene de la tipografía y el mark lateral.        */
+.mode-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--padding-screen-x);
+  /* Sin borde, sin fondo — pura tipografía */
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+  transition: transform 80ms var(--ease-snap);
+  flex-shrink: 0;
+}
+
+/* Capa de color que invade de izquierda en hover */
+.mode-entry::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--entry-accent) 14%, transparent) 0%,
+    color-mix(in srgb, var(--entry-accent) 4%, transparent) 50%,
+    transparent 80%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-snap);
+  pointer-events: none;
+}
+
+.mode-entry:hover::before  { opacity: 1; }
+.mode-entry:active         { transform: scale(0.988) translateX(2px); }
+
+/* Línea vertical izquierda — identidad de color del modo */
+.mode-entry__accent {
+  width: 2px;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-color: var(--entry-accent);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+  border-radius: 0 1px 1px 0;
+}
+
+.mode-entry:hover .mode-entry__accent { opacity: 1; }
+
+/* Icono geométrico — contenedor cuadrado */
+.mode-entry__icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--entry-accent);
+  opacity: 0.6;
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  position: relative;
+  z-index: 1;
+}
+
+.mode-entry:hover .mode-entry__icon {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+/* Número de orden — superpuesto al icono, muy sutil */
+.mode-entry__num {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-family: var(--font-display);
+  font-size: 0.45rem;
+  font-weight: var(--weight-bold);
+  color: var(--entry-accent);
+  opacity: 0.4;
+  line-height: 1;
+}
+
+/* Contenido de texto */
+.mode-entry__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Nombre — grande, bold, Orbitron */
+.mode-entry__name {
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 3vw, 1.15rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+  transition: color var(--dur-fast);
+}
+
+.mode-entry:hover .mode-entry__name {
+  color: var(--entry-accent);
+}
+
+/* Descripción — pequeña, secundaria */
+.mode-entry__desc {
+  font-family: var(--font-ui);
+  font-size: clamp(0.6rem, 1.8vw, 0.68rem);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--dur-fast);
+}
+
+.mode-entry:hover .mode-entry__desc {
+  color: color-mix(in srgb, var(--entry-accent) 60%, var(--text-secondary));
+}
+
+/* Lado derecho: dificultad + badge */
+.mode-entry__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Dificultad como guiones: ─ ─ ─ ░ ░ */
+.mode-entry__diff {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mode-entry__diff-pip {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--border-subtle);
+  transition: background-color var(--dur-fast);
+}
+
+.mode-entry__diff-pip.on {
+  background-color: var(--entry-accent);
+  opacity: 0.8;
+}
+
+.mode-entry:hover .mode-entry__diff-pip.on {
+  opacity: 1;
+}
+
+/* Badge */
+.mode-entry__badge {
+  font-family: var(--font-ui);
+  font-size: 0.48rem;
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--entry-accent);
+  border: 1px solid color-mix(in srgb, var(--entry-accent) 40%, transparent);
+  border-radius: 3px;
+  padding: 1px 4px;
+  opacity: 0.8;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast), border-color var(--dur-fast);
+}
+
+.mode-entry:hover .mode-entry__badge {
+  opacity: 1;
+  border-color: var(--entry-accent);
+}
+
+/* Separador entre modos — línea horizontal muy sutil */
+.mode-entry + .mode-entry {
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+
+/* Animación de entrada escalonada */
+.mode-entry.is-entering {
+  animation: mode-card-enter 400ms var(--ease-out-exp) both;
+  animation-delay: var(--entry-delay, 0ms);
+}
+
+/* ════════════════════════════════════════════════════════════
+   NAV INFERIOR — solo iconos, sin texto
+   ════════════════════════════════════════════════════════════ */
 .menu__nav {
   display: flex;
   justify-content: space-around;
-  padding: var(--space-3) var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-2) var(--space-4);
   border-top: 1px solid var(--border-subtle);
   flex-shrink: 0;
-  background-color: var(--bg-base);
+  background: linear-gradient(to top, var(--bg-base) 70%, transparent);
+  position: relative;
+  z-index: 2;
 }
 
 .menu__nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: 4px;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -148,9 +463,7 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    color            var(--dur-fast),
-    background-color var(--dur-fast);
+  transition: color var(--dur-fast), background-color var(--dur-fast);
 }
 
 .menu__nav-item:hover,
@@ -159,15 +472,47 @@
   background-color: var(--bg-elevated);
 }
 
-.menu__nav-item svg {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
+.menu__nav-item svg  { width: 20px; height: 20px; }
 .menu__nav-item span {
   font-family: var(--font-ui);
-  font-size: 0.6rem;
+  font-size: 0.52rem;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.14em;
+}
+
+/* ── Nav item Online — destacado con su color ──────────── */
+.menu__nav-item--online {
+  color: #00d4ff;
+  position: relative;
+}
+
+.menu__nav-item--online:hover {
+  color: #00d4ff;
+  background-color: rgba(0, 212, 255, 0.08);
+}
+
+/* Punto de "nuevo" encima del icono */
+.menu__nav-item--online::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 14px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00d4ff;
+  box-shadow: 0 0 6px #00d4ff;
+  animation: blink-soft 2s ease-in-out infinite;
+}
+
+/* ── Fade inferior en la lista — indica que hay más ──────── */
+.menu__modes-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, var(--bg-base), transparent);
+  pointer-events: none;
+  z-index: 2;
 }

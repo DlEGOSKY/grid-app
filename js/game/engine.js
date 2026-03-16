@@ -163,6 +163,17 @@ function handleInput(cellIndex) {
 }
 
 /**
+ * Procesar un input enviado por el GUEST en modo Online.
+ * El HOST actúa como proxy: valida el input en su engine
+ * y retransmite el resultado al GUEST via OnlineEngine.
+ * @param {number} cellIndex
+ */
+function handleInputFromGuest(cellIndex) {
+  /* Misma lógica que handleInput — el engine no distingue origen */
+  handleInput(cellIndex);
+}
+
+/**
  * Registrar callbacks para eventos del engine.
  * game-screen.js los registra en su onMount.
  * @param {Object} callbacks
@@ -277,6 +288,9 @@ async function _showSequence() {
       ? _modeConfig.getCellForShow(_engineAPI, i)
       : _sequence[i];
 
+    /* Hook del modo: retransmitir flash al GUEST en modo Online */
+    _modeConfig.onCellShow?.(_engineAPI, cellIndex);
+
     /* Flash visual */
     _callbacks.onCellFlash?.(cellIndex, false);
 
@@ -298,6 +312,8 @@ async function _showSequence() {
   if (_state !== ENGINE_STATES.SHOWING) return;
 
   _transition(ENGINE_STATES.WAITING);
+  /* Hook del modo: notificar al GUEST que empieza el turno */
+  _modeConfig.onPlayerTurnStart?.(_engineAPI);
   _startInputTimeout();
   _callbacks.onRoundStart?.(_round, [..._sequence]);
 }

@@ -86,96 +86,108 @@
   <template id="tpl-menu">
     <section class="screen screen--menu" data-screen="menu" aria-label="Menú principal">
 
-      <!-- Header: logo + acciones de utilidad -->
+      <!-- Header: logo + acciones -->
       <header class="menu__header">
-        <h1 class="menu__logo" aria-label="GRID">GRID</h1>
+        <div class="menu__logo-wrap">
+          <h1 class="menu__logo" aria-label="GRID">GRID</h1>
+          <p class="menu__tagline">Memoria · Secuencia · Precisión</p>
+        </div>
         <div class="menu__header-actions">
-          <button class="btn btn--icon" data-action="open-leaderboard" aria-label="Tabla de puntuaciones">
-            <!-- Icono trofeo SVG inline -->
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 9H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2"/>
-              <path d="M18 9h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2"/>
-              <path d="M8 21h8"/>
-              <path d="M12 17v4"/>
-              <path d="M6 3h12v8a6 6 0 0 1-12 0V3z"/>
-            </svg>
-          </button>
           <button class="btn btn--icon" data-action="open-settings" aria-label="Ajustes">
-            <!-- Icono engranaje SVG inline -->
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06
+                       a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09
+                       A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83
+                       l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09
+                       A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83
+                       l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09
+                       a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83
+                       l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09
+                       a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
         </div>
       </header>
 
-      <!-- Barra de perfil compacta -->
-      <button class="menu__profile-bar" data-action="open-profile" aria-label="Ver perfil">
-        <div class="avatar" aria-hidden="true" data-bind="avatar">🟣</div>
-        <div class="menu__profile-xp-wrap">
+      <!-- Barra de perfil — minimalista, tipo status line -->
+      <button class="menu__profile-bar" data-action="open-profile" aria-label="Ver perfil del jugador">
+        <div class="menu__level-pip" aria-hidden="true">
+          <span class="menu__level-pip-num" data-bind="player-level">1</span>
+        </div>
+        <div class="menu__profile-info">
           <div class="menu__profile-name" data-bind="player-name">Jugador</div>
-          <div class="menu__profile-meta">
-            <span data-bind="player-level-title">Aprendiz</span>
-            <span aria-hidden="true">·</span>
-            <span data-bind="player-xp-text">0 XP</span>
-          </div>
-          <div class="xp-bar" role="progressbar" aria-label="Experiencia"
-               aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div class="xp-bar__fill" data-bind="xp-fill"></div>
+          <div class="menu__profile-sub">
+            <span class="menu__profile-title" data-bind="player-level-title">Aprendiz</span>
+            <div class="menu__xp-inline" role="progressbar" aria-label="Progreso de nivel">
+              <div class="menu__xp-inline-fill" data-bind="xp-fill-inline"></div>
+            </div>
           </div>
         </div>
-        <svg class="menu__profile-chevron" width="16" height="16" viewBox="0 0 24 24"
+        <svg class="menu__profile-chevron" width="14" height="14" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"/>
         </svg>
       </button>
 
-      <!-- Sección de modos -->
-      <p class="menu__section-title">Elige un modo</p>
+      <!-- Cabecera de la sección de modos -->
+      <div class="menu__modes-header" aria-hidden="true">
+        <div class="menu__modes-header-line"></div>
+        <span class="menu__modes-header-label">Modos</span>
+      </div>
 
-      <!-- Grid de modos — el JS inyecta las cards con data de modes/ -->
+      <!-- Lista de modos — generada dinámicamente por menu.js -->
       <div class="menu__modes" role="list" aria-label="Modos de juego"
            data-bind="modes-grid">
-        <!-- Las .mode-card se generan dinámicamente por menu.js -->
       </div>
 
       <!-- Nav inferior -->
-      <nav class="menu__nav" aria-label="Navegación principal">
-        <button class="menu__nav-item" data-action="open-campaign" aria-label="Modo Campaña">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      <nav class="menu__nav" aria-label="Navegación">
+
+        <!-- Online — acceso directo, siempre visible -->
+        <button class="menu__nav-item menu__nav-item--online"
+                data-action="open-online" aria-label="Modo Online">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            <rect x="2"  y="9" width="6" height="6" rx="1.5"/>
+            <rect x="16" y="9" width="6" height="6" rx="1.5" opacity=".6"/>
+            <path d="M8 12 Q12 7  16 12"/>
+            <path d="M8 12 Q12 17 16 12" opacity=".4"/>
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
           </svg>
-          <span>Campaña</span>
+          <span>Online</span>
         </button>
-        <button class="menu__nav-item" data-action="open-leaderboard" aria-label="Puntuaciones">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+
+        <button class="menu__nav-item" data-action="open-leaderboard" aria-label="Récords">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
-            <line x1="6" y1="20" x2="6" y2="14"/>
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6"  y1="20" x2="6"  y2="14"/>
           </svg>
           <span>Récords</span>
         </button>
+
         <button class="menu__nav-item" data-action="open-profile" aria-label="Perfil">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
           <span>Perfil</span>
         </button>
+
         <button class="menu__nav-item" data-action="open-settings" aria-label="Ajustes">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
           <span>Ajustes</span>
         </button>
+
       </nav>
 
     </section>
@@ -658,6 +670,88 @@
        type="module" habilita ES Modules nativos y defer implícito.
        El módulo main.js importa todo el árbol de dependencias.
        ══════════════════════════════════════════════════════ -->
+
+  <!-- ── LOBBY ONLINE ──────────────────────────────────────── -->
+  <template id="tpl-online-lobby">
+    <section class="screen lobby" data-screen="online-lobby" aria-label="Sala de juego online">
+
+      <header class="lobby__header">
+        <button class="btn btn--icon" data-action="back" aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h2 class="lobby__title">Online</h2>
+      </header>
+
+      <div class="lobby__body">
+        <!-- Tabs HOST / GUEST -->
+        <div class="lobby__tabs">
+          <button class="lobby__tab is-active" data-tab="host">
+            Crear sala
+          </button>
+          <button class="lobby__tab" data-tab="guest">
+            Unirse
+          </button>
+        </div>
+
+        <!-- Panel dinámico -->
+        <div class="lobby__panel" data-bind="lobby-panel"></div>
+      </div>
+
+    </section>
+  </template>
+
+
+  <!-- ── GUEST ONLINE (espejo del juego para el GUEST) ──── -->
+  <!-- Reutiliza el mismo HTML que tpl-game -->
+  <template id="tpl-guest">
+    <section class="screen screen--game" data-screen="guest" aria-label="Partida online">
+
+      <header class="game__header">
+        <div>
+          <div class="game__mode-label" data-bind="mode-label">ONLINE</div>
+          <div class="lives" data-bind="lives-container" aria-label="Vidas restantes"></div>
+        </div>
+        <div class="game__header-center">
+          <div class="score-display tabular-nums" data-bind="score"
+               aria-label="Puntuación" aria-live="polite">0</div>
+          <div class="round-indicator" aria-label="Ronda">
+            <span class="round-indicator__number tabular-nums" data-bind="round">1</span>
+            <span class="round-indicator__label">ronda</span>
+          </div>
+        </div>
+        <div class="game__header-right">
+          <button class="btn btn--icon" data-action="pause" aria-label="Pausar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16"/>
+              <rect x="14" y="4" width="4" height="16"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="game__grid-area">
+        <div class="grid-wrapper" data-bind="grid-wrapper">
+          <div class="grid" data-bind="grid" role="group" aria-label="Cuadrícula de juego"></div>
+        </div>
+      </div>
+
+      <p class="game__phase-label" data-bind="phase-label"
+         data-phase="wait" aria-live="polite">Conectando...</p>
+
+      <div class="combo-display" data-bind="combo" aria-live="polite"></div>
+
+      <footer class="game__footer">
+        <div class="game__footer-left"></div>
+        <div class="game__footer-right"></div>
+      </footer>
+
+    </section>
+  </template>
+
   <script type="module" src="js/main.js"></script>
 
   <!-- ══════════════════════════════════════════════════════

@@ -32,6 +32,8 @@ import LeaderboardScreen from './screens/leaderboard.js';
 import CampaignMapScreen from './screens/campaign-map.js';
 import PauseScreen     from './screens/pause.js';
 import GameOverScreen  from './screens/game-over.js';
+import OnlineLobbyScreen from './screens/online-lobby.js';
+import GuestScreen       from './screens/guest-screen.js';
 
 /* Motor de audio — singleton, se inicializa al primer gesto del usuario */
 import Synth from './audio/synth.js';
@@ -95,6 +97,8 @@ async function init() {
     Router.registerScreen('campaign',    CampaignMapScreen);
     Router.registerScreen('pause',       PauseScreen);
     Router.registerScreen('game-over',   GameOverScreen);
+    Router.registerScreen('online-lobby', OnlineLobbyScreen);
+    Router.registerScreen('guest',        GuestScreen);
 
     /* ── 6. Registrar acciones globales del router ───────── */
     _registerGlobalActions();
@@ -156,6 +160,10 @@ function _registerGlobalActions() {
 
   Router.onAction('open-campaign', () => {
     Router.navigate('campaign');
+  });
+
+  Router.onAction('open-online', () => {
+    Router.navigate('online-lobby');
   });
 
   Router.onAction('quit-to-menu', async () => {

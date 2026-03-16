@@ -21,6 +21,9 @@ import { TimeAttackConfig } from '../game/modes/timeattack.js';
 import { MelodyConfig, MELODY_SUBMODES } from '../game/modes/melody.js';
 import { DuelConfig }       from '../game/modes/duel.js';
 import { CampaignConfig }   from '../game/modes/campaign.js';
+import { OnlineConfig }    from '../game/modes/online.js';
+import OnlineEngine        from '../net/online-engine.js';
+import Peer                from '../net/peer.js';
 
 const MODE_CONFIGS = {
   classic2:   Classic2Config,
@@ -33,6 +36,7 @@ const MODE_CONFIGS = {
   melody:     MelodyConfig,
   duel:       DuelConfig,
   campaign:   CampaignConfig,
+  online:     OnlineConfig,
 };
 
 const MODE_LABELS = {
@@ -46,6 +50,7 @@ const MODE_LABELS = {
   melody:     'MELODÍA',
   duel:       'DUELO',
   campaign:   'CAMPAÑA',
+  online:     'ONLINE',
 };
 
 /* ── Estado del módulo ───────────────────────────────────── */
@@ -110,8 +115,11 @@ export default {
       Router.navigate('pause');
     });
 
-    /* Arrancar el juego */
-    await Engine.startGame({ mode: _mode, modeConfig });
+    /* Arrancar el juego — sin await para no bloquear el fade-in del router.
+       Se lanza con un microtask delay para que el DOM sea visible primero. */
+    setTimeout(() => {
+      Engine.startGame({ mode: _mode, modeConfig });
+    }, 50);
   },
 
   onUnmount(el) {
@@ -145,6 +153,12 @@ function _getModeConfig(mode, params) {
       variant: params.variant ?? 'alternado',
       player1: params.player1 ?? 'J1',
       player2: params.player2 ?? 'J2',
+    });
+  }
+
+  if (mode === 'online') {
+    OnlineConfig.setup({
+      onOpponentUpdate: null,  // se puede conectar al HUD si se quiere
     });
   }
 
@@ -216,7 +230,7 @@ function _onEngineState(el, state) {
     checking:      '',
     round_success: '¡Perfecto!',
     countdown:     '',
-    gameover:      '',
+    game_over:     '',
   };
 
   const phases = {
@@ -228,8 +242,9 @@ function _onEngineState(el, state) {
   phaseLabel.textContent     = texts[state] ?? '';
   phaseLabel.dataset.phase   = phases[state] ?? 'wait';
 
-  /* Habilitar/deshabilitar input del grid */
+  /* Habilitar input solo en estado 'waiting' */
   Grid.setEnabled(state === 'waiting');
+  if (state === 'showing') Grid.setPlayerTurnPulse(false);
 }
 
 function _onCellFlash(cellIndex, isPlayer) {
@@ -297,6 +312,13 @@ async function _onGameOver(el, result) {
     result.duelWinner = await DuelConfig.saveResult(
       Engine.getEngineState()
     );
+  }
+
+  /* En modo Online: enviar GAME_OVER al GUEST antes de navegar */
+  if (_mode === 'online') {
+    OnlineEngine.sendGameOver(result);
+    /* Pequeña pausa para que el mensaje llegue */
+    await new Promise(r => setTimeout(r, 200));
   }
 
   /* Ir a la pantalla de game-over */
